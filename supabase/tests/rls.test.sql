@@ -1,7 +1,7 @@
 -- RLS + trigger regression tests. Run with `npm run test:db` (needs local Supabase running).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(20);
+select plan(23);
 
 -- ---------- fixtures (as postgres) ----------
 insert into auth.users (id, email, raw_user_meta_data) values
@@ -69,6 +69,7 @@ select throws_ok($$ update public.notifications set message = 'hacked' $$,
 
 select throws_ok($$ insert into storage.objects (bucket_id, name) values ('uniform-photos', 'x.jpg') $$,
                  '42501', null, 'family cannot upload uniform photos');
+update public.uniform_items set status = 'available' where id = 'a0000000-0000-0000-0000-000000000002';
 
 -- ---------- as staff ----------
 select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', true);
@@ -76,6 +77,15 @@ select is((select count(*)::int from public.uniform_items), 2, 'staff sees all i
 select ok((select count(*) from public.family_directory) >= 3, 'staff sees family directory');
 select lives_ok($$ insert into storage.objects (bucket_id, name) values ('uniform-photos', 'scan1.jpg') $$,
                 'staff can upload uniform photos');
+select is((select status::text from public.uniform_items where id = 'a0000000-0000-0000-0000-000000000002'),
+          'pending_review', 'family update of an item had no effect');
+update public.uniform_items set status = 'available', confirmed_at = now(), size_label = 'L'
+  where id = 'a0000000-0000-0000-0000-000000000002' and status = 'pending_review';
+select is((select status::text from public.uniform_items where id = 'a0000000-0000-0000-0000-000000000002'),
+          'available', 'staff can confirm a scanned item');
+select lives_ok($$ insert into public.uniform_items (hub_id, photo_paths, status)
+                   select id, '{scan1.jpg}', 'pending_review' from public.hubs limit 1 $$,
+                'staff can create a pending item from a scan');
 
 reset role;
 select * from finish();

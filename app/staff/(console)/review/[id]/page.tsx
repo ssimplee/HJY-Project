@@ -1,0 +1,76 @@
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { createSupabaseServer } from "@/lib/supabase/server";
+import { Card } from "@/components/ui/primitives";
+import { GENERAL_ITEM } from "@/lib/review";
+import { ReviewForm, type ReviewItem } from "./review-form";
+
+const AI_NOTICE: Record<string, string> = {
+  "no-key": "AI is off (no GEMINI_API_KEY). Fill in the details by hand.",
+  failed: "AI unavailable right now. Fill in the details by hand.",
+};
+
+export default async function ReviewPage({ params, searchParams }: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ ai?: string }>;
+}) {
+  const [{ id }, { ai }] = await Promise.all([params, searchParams]);
+  const supabase = await createSupabaseServer();
+
+  const [{ data: item }, { data: schools }] = await Promise.all([
+    supabase.from("uniform_items")
+      .select("id, status, school_id, item_type, gender, size_label, condition, defects, privacy_flags, photo_paths, ai_raw, ai_confidence")
+      .eq("id", id).single(),
+    supabase.from("schools").select("id, name").order("name"),
+  ]);
+  if (!item) notFound();
+
+  const { data: signed } = await supabase.storage.from("uniform-photos").createSignedUrls(item.photo_paths, 600);
+  const raw = (item.ai_raw ?? {}) as Record<string, unknown>;
+  const conf = (k: string) => (typeof raw[k] === "number" ? (raw[k] as number) : null);
+
+  const reviewItem: ReviewItem = {
+    id: item.id,
+    school: item.school_id ?? (raw.is_general_item ? GENERAL_ITEM : ""),
+    item_type: item.item_type ?? "",
+    gender: item.gender ?? "",
+    size_label: item.size_label ?? "",
+    condition: item.condition ?? "",
+    defects: (item.defects ?? []).join(", "),
+    privacyFlags: item.privacy_flags ?? [],
+    confidence: {
+      school: conf("school_confidence"),
+      item_type: conf("item_type_confidence"),
+      size_label: conf("size_confidence"),
+    },
+    notes: typeof raw.notes === "string" ? raw.notes : "",
+  };
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-6">
+      <header className="flex items-center justify-between">
+        <h1 className="text-2xl font-semibold">Review item</h1>
+        <Link href="/staff/scan" className="text-sm text-primary hover:underline">Back to scanning</Link>
+      </header>
+
+      {ai && AI_NOTICE[ai] && (
+        <p role="status" className="rounded-lg bg-amber-50 px-4 py-2 text-sm text-amber-900">{AI_NOTICE[ai]}</p>
+      )}
+
+      <div className="grid gap-6 md:grid-cols-[1fr_1.2fr]">
+        <Card className="space-y-3">
+          {(signed ?? []).map((s, i) => s.signedUrl && (
+            // Photos come from a private bucket via short-lived signed URLs.
+            <img key={s.path ?? i} src={s.signedUrl} alt={i === 0 ? "Whole item" : "Size label"} className="w-full rounded-lg object-contain" />
+          ))}
+        </Card>
+
+        {item.status === "pending_review" ? (
+          <ReviewForm item={reviewItem} schools={schools ?? []} />
+        ) : (
+          <Card><p className="text-sm">This item has already been reviewed ({item.status}).</p></Card>
+        )}
+      </div>
+    </div>
+  );
+}

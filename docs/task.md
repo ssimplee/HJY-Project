@@ -29,7 +29,8 @@
 - [x] RLS + `is_staff()` + `catalogue` / `family_directory` views (§4.1), 20 pgTAP tests
 - [x] Private storage bucket + policies
 - [x] `seed.sql` v1: hub + **placeholder** schools; staff user via `npm run seed:users`; personas in `lib/mock/personas.ts`
-- [ ] Replace placeholder schools with the 5 real ones + `colour_notes` (needs Q2)
+- [x] Real schools seeded: Nanyang Pri, Rulang Pri, Hwa Chong, Dunman High, Nan Hua High (`colour_notes` researched)
+- [ ] Fix the `TODO` parts of `colour_notes` from the borrowed uniforms (bottoms colours, Rulang details)
 - [ ] Generate Supabase TS types (`npx supabase gen types typescript --local > lib/supabase/types.ts`, needs Docker)
 
 ### A
@@ -49,10 +50,11 @@
 ## Day 2: Core flows, each person separately
 
 ### A
-- [ ] `/staff/scan`: camera/upload, resize to 1280 px, upload to storage (FR-10)
-- [ ] `/api/scan`: Gemini → Zod → insert `pending_review` (FR-11)
-- [ ] `/staff/review/[id]`: editable fields, confidence bars, privacy flags, confirm/reject (FR-12–15)
-- [ ] Manual fallback (NFR-04)
+- [x] `/staff/scan`: camera/upload, resize to 1280 px, upload to storage, pending list (FR-10)
+- [x] Scan server action (`scan/actions.ts`, replaces `/api/scan`): Gemini → Zod → insert `pending_review` (FR-11)
+- [x] `/staff/review/[id]`: editable fields, confidence %, amber "Check this", privacy tick, confirm/reject, grade C blocked (FR-12–15)
+- [x] Manual fallback when no key / AI fails / times out (NFR-04)
+- [ ] Swap the plain confirm for `confirm_item()` once C builds it (serves the waitlist first)
 
 ### B
 - [x] Mock Singpass `/verify` (server action, FR-03, 04) *(done early on Day 1)*

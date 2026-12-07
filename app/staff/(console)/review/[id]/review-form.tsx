@@ -1,0 +1,126 @@
+"use client";
+
+import { useActionState, type ReactNode } from "react";
+import { ShieldAlert } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, FormError, Input, Label } from "@/components/ui/primitives";
+import { CONDITIONS, GENDERS, ITEM_TYPES } from "@/lib/domain";
+import { LOW_CONFIDENCE } from "@/lib/ai/scan-prompt";
+import { GENERAL_ITEM } from "@/lib/review";
+import { cn } from "@/lib/utils";
+import { confirmItem, rejectItem, type ReviewState } from "./actions";
+
+export interface ReviewItem {
+  id: string;
+  school: string;
+  item_type: string;
+  gender: string;
+  size_label: string;
+  condition: string;
+  defects: string;
+  privacyFlags: string[];
+  confidence: { school: number | null; item_type: number | null; size_label: number | null };
+  notes: string;
+}
+
+const ITEM_LABELS: Record<string, string> = {
+  shirt: "Shirt", blouse: "Blouse", shorts: "Shorts", pants: "Long pants", skirt: "Skirt", pinafore: "Pinafore",
+  pe_top: "PE top", pe_bottom: "PE bottom", shoes: "Shoes", socks: "Socks",
+};
+const CONDITION_LABELS: Record<string, string> = { A: "A: like new", B: "B: worn but fine", C: "C: unwearable" };
+const PRIVACY_LABELS: Record<string, string> = {
+  name_tag: "A name tag or written name is visible. Remove it from the item.",
+  person_in_photo: "A person appears in the photo. Retake it without anyone in frame.",
+};
+
+const selectClass = "w-full min-h-11 rounded-lg border border-border bg-background px-3 py-2 text-base";
+
+/** Wraps a field; amber outline + "Check this" when the AI was unsure (FR-12). */
+function Field({ id, label, confidence, error, children }: {
+  id: string; label: string; confidence?: number | null; error?: string; children: ReactNode;
+}) {
+  const low = confidence != null && confidence < LOW_CONFIDENCE;
+  return (
+    <div className={cn("space-y-1 rounded-lg p-2", low && "bg-amber-50 ring-1 ring-amber-300")}>
+      <div className="flex items-center justify-between">
+        <Label htmlFor={id}>{label}</Label>
+        {confidence != null && (
+          <span className={cn("text-xs", low ? "font-medium text-amber-800" : "text-muted-foreground")}>
+            {low ? "Check this · " : "AI "}{Math.round(confidence * 100)}%
+          </span>
+        )}
+      </div>
+      {children}
+      <FormError message={error} />
+    </div>
+  );
+}
+
+export function ReviewForm({ item, schools }: { item: ReviewItem; schools: { id: string; name: string }[] }) {
+  const [state, formAction, pending] = useActionState<ReviewState, FormData>(confirmItem.bind(null, item.id), {});
+  const e = state.errors ?? {};
+
+  return (
+    <Card>
+      <form action={formAction} className="space-y-2">
+        {item.privacyFlags.length > 0 && (
+          <div className="space-y-2 rounded-lg bg-red-50 p-3 text-sm text-red-900" role="alert">
+            <p className="flex items-center gap-2 font-medium"><ShieldAlert className="size-4" aria-hidden /> Privacy check</p>
+            <ul className="list-inside list-disc">{item.privacyFlags.map((f) => <li key={f}>{PRIVACY_LABELS[f] ?? f}</li>)}</ul>
+            <label className="flex min-h-11 items-center gap-2">
+              <input type="checkbox" name="privacy_ok" className="size-4" /> Done: tag removed / photo shows no one
+            </label>
+            <FormError message={e.privacy_ok} />
+          </div>
+        )}
+
+        <Field id="school" label="School" confidence={item.confidence.school} error={e.school}>
+          <select id="school" name="school" defaultValue={item.school} className={selectClass}>
+            <option value="">Choose…</option>
+            {schools.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            <option value={GENERAL_ITEM}>General item (no school, e.g. shoes)</option>
+          </select>
+        </Field>
+
+        <div className="grid grid-cols-2 gap-2">
+          <Field id="item_type" label="Item" confidence={item.confidence.item_type} error={e.item_type}>
+            <select id="item_type" name="item_type" defaultValue={item.item_type} className={selectClass}>
+              <option value="">Choose…</option>
+              {ITEM_TYPES.map((t) => <option key={t} value={t}>{ITEM_LABELS[t]}</option>)}
+            </select>
+          </Field>
+          <Field id="gender" label="For" error={e.gender}>
+            <select id="gender" name="gender" defaultValue={item.gender} className={selectClass}>
+              <option value="">Choose…</option>
+              {GENDERS.map((g) => <option key={g} value={g}>{g[0].toUpperCase() + g.slice(1)}</option>)}
+            </select>
+          </Field>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <Field id="size_label" label="Size (as on label)" confidence={item.confidence.size_label} error={e.size_label}>
+            <Input id="size_label" name="size_label" defaultValue={item.size_label} placeholder="e.g. M, 30, 13" />
+          </Field>
+          <Field id="condition" label="Condition" error={e.condition}>
+            <select id="condition" name="condition" defaultValue={item.condition} className={selectClass}>
+              <option value="">Choose…</option>
+              {CONDITIONS.map((c) => <option key={c} value={c}>{CONDITION_LABELS[c]}</option>)}
+            </select>
+          </Field>
+        </div>
+
+        <Field id="defects" label="Defects (comma-separated)" error={e.defects}>
+          <Input id="defects" name="defects" defaultValue={item.defects} placeholder="e.g. small stain on left cuff" />
+        </Field>
+
+        {item.notes && <p className="px-2 text-xs text-muted-foreground">AI note: {item.notes}</p>}
+        <FormError message={state.error} />
+
+        <div className="flex gap-2 pt-2">
+          <Button type="submit" className="flex-1" disabled={pending}>{pending ? "Saving…" : "Confirm and add to stock"}</Button>
+          <Button type="submit" variant="outline" formAction={rejectItem.bind(null, item.id)} disabled={pending}>Reject</Button>
+        </div>
+      </form>
+    </Card>
+  );
+}

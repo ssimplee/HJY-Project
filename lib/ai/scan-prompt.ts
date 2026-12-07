@@ -18,7 +18,11 @@ ${list}
 Return JSON matching the schema. Rules:
 - If the item has no school marking and is a generic item (e.g. plain white school shoes, socks),
   set is_general_item = true and school_id = null.
-- Do not guess the school from colour alone if no crest or school text is visible; use null with low confidence.
+- Many Singapore school shirts look alike (white, metal buttons, epaulettes). Identify the school mainly from
+  embroidered or printed text (often Chinese characters, e.g. 南洋, 南華, 华中) and the crest/badge; read the
+  characters carefully and match them against the school notes.
+- Do not guess the school from colour alone if no crest or school text is visible (plain shorts, skirts and
+  pinafores usually have none); use null with low confidence so staff choose it.
 - size_label: copy exactly what the label says; null if unreadable.
 - condition: A = like new, B = visible wear but fine for school, C = torn, heavily stained or unwearable.
 - privacy_flags: "name_tag" if any personal name is visible; "person_in_photo" if any part of a person is visible.

@@ -184,9 +184,9 @@ Storage: private bucket `uniform-photos`. Staff can upload and read. Families ge
 
 ### 5.1 Flow
 ```
-Staff photographs garment (+ label) ─► upload to Storage
-   ─► POST /api/scan { photo_paths[] }
-        server: images → Gemini (vision) + real school list + responseSchema
+Staff photographs garment (+ label) on /staff/scan
+   ─► scanDonation server action (photos in FormData, resized to 1280 px in the browser)
+        server: upload to Storage → Gemini (vision) + real school list + responseSchema
    ─► Zod-validate ─► insert uniform_items (pending_review)
    ─► /staff/review/[id]: editable fields, confidence bars, privacy flags
    ─► Confirm ─► confirm_item() (§7.2): waitlist first, else hold or available
@@ -356,7 +356,7 @@ You are the PassDown status assistant. You help families check their own uniform
 ### API route handlers
 | Route | Auth | Does |
 |---|---|---|
-| `POST /api/scan` | staff | Gemini vision → insert pending item |
+| `scanDonation` server action (`app/staff/(console)/scan/actions.ts`) | staff | upload photos → Gemini vision → insert pending item |
 | `POST /api/allocate` | family | create request → `allocate_request` |
 | `POST /api/handover` | staff | collect / dispatch / deliver |
 | `POST /api/chat` | family | Gemini + read-only functions under the user's session |

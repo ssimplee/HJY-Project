@@ -51,3 +51,9 @@ export async function getSessionProfile() {
     .single();
   return profile ? { user, profile } : null;
 }
+
+/** For staff-only server actions: returns the staff session or null (caller decides how to fail). */
+export async function getStaffSession() {
+  const session = await getSessionProfile();
+  return session && (session.profile.role === "staff" || session.profile.role === "admin") ? session : null;
+}
