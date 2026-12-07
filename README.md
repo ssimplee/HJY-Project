@@ -3,7 +3,7 @@
 Free school uniforms, shared fairly. Verified students only, families who need it most go first, and AI takes the slow sorting work off hub staff.
 
 - **Specs:** [`docs/requirements.md`](docs/requirements.md) · [`docs/design-specs.md`](docs/design-specs.md) · [`docs/task.md`](docs/task.md) (tick tasks there as you finish them)
-- **Stack:** Next.js 15 (App Router, TypeScript) · Tailwind v4 + shadcn/ui-style components · Supabase (Postgres, Auth, Storage) · Gemini
+- **Stack:** Next.js 16 (App Router, TypeScript) · Tailwind v4 + shadcn/ui-style components · Supabase (Postgres, Auth, Storage) · Gemini
 
 > Concept demo. Not affiliated with, or endorsed by, the schools shown.
 
@@ -16,7 +16,7 @@ Free school uniforms, shared fairly. Verified students only, families who need i
 ```bash
 git clone https://github.com/ssimplee/HJY-Project.git
 cd HJY-Project
-npm install                 # commit the generated package-lock.json once (first person only)
+npm install
 cp .env.example .env.local  # Windows PowerShell: Copy-Item .env.example .env.local
 
 npm run db:start            # starts local Supabase in Docker, prints URL + keys
@@ -92,7 +92,7 @@ lib/
   mock/{sso,personas}.ts   pure mock rules (unit-tested)
   ai/{scan,scan-prompt,schemas}.ts   Gemini scan
   supabase/server.ts       server client, admin client, getSessionProfile()
-middleware.ts              session refresh + signed-out redirects
+proxy.ts                   session refresh + signed-out redirects (Next 16 "proxy", formerly middleware)
 supabase/
   migrations/              schema, RLS, storage (source of truth for the DB)
   seed.sql                 hub + schools (placeholders: replace with real schools)
@@ -116,5 +116,5 @@ Then put the cloud URL + keys in Vercel's environment variables (not in git), an
 
 - **`db:start` fails:** Docker Desktop must be running. On Windows check WSL 2 is enabled.
 - **Sign-in says "Is Supabase running?":** check `.env.local` keys match `npx supabase status`.
-- **Postgres version warning on `db:start`:** set `major_version` in `supabase/config.toml` to the cloud project's version (Dashboard → Settings → Infrastructure).
+- **Postgres version warning on `db:start`:** set `major_version` in `supabase/config.jsonc` to the cloud project's version (Dashboard → Settings → Infrastructure).
 - **Icons fail to import after a `lucide-react` upgrade:** icon names occasionally change; pick the new name at lucide.dev.

@@ -34,7 +34,7 @@ export function Badge({
 }: ComponentProps<"span"> & { tone?: keyof typeof badgeTones }) {
   return (
     <span
-      className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium", badgeTones[tone], className)}
+      className={cn("inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium", badgeTones[tone], className)}
       {...props}
     />
   );

@@ -5,7 +5,7 @@ const FAMILY_PREFIXES = ["/home", "/request", "/requests", "/help", "/verify"];
 
 // Refreshes the Supabase session cookie and bounces signed-out users to the right login.
 // Role checks (family vs staff) happen in the layouts, which can read the profile.
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

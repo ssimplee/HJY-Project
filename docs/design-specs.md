@@ -37,7 +37,7 @@ Companion to `requirements.md` (FR/NFR IDs are referenced below). Draft v0.2.
 
 | Layer | Choice | Notes |
 |---|---|---|
-| Framework | Next.js 15 (App Router, TypeScript) | Server Actions for mutations |
+| Framework | Next.js 16 (App Router, TypeScript) | Server Actions for mutations; `proxy.ts` (formerly middleware) refreshes sessions |
 | UI | Tailwind + shadcn/ui | `lucide-react` icons |
 | DB / Auth / Storage | Supabase | RLS, Realtime, `pg_cron` for expiry and hold release |
 | AI | Gemini Flash (latest available, e.g. `gemini-2.5-flash`) via `@google/genai` | `responseSchema` for the scan, function calling for the chatbot |

@@ -18,7 +18,7 @@
 
 ### All
 - [ ] Confirm the open questions Q1–Q6 (requirements §9), especially **which real schools** (Q2)
-- [x] Repo: Next.js 15 + TS + Tailwind + shadcn/ui *(day1-setup)*
+- [x] Repo: Next.js 16 + TS + Tailwind + shadcn/ui *(day1-setup)*
 - [ ] Deploy to Vercel *(deferred: do when switching to the cloud Supabase)*
 - [x] Local Supabase config + `.env.example` (design-specs §12). Cloud project created, linked later
 - [ ] Each teammate: install Docker, `npm install`, `npm run db:start`, fill `.env.local` (see README)
