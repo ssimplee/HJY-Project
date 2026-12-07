@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+/* Calm, school-agnostic palette: neutral base + one teal accent (design-specs §9). */
+@theme {
+  --color-background: #ffffff;
+  --color-foreground: #1c1f23;
+  --color-card: #ffffff;
+  --color-muted: #f2f4f5;
+  --color-muted-foreground: #5b6470;
+  --color-border: #dfe3e6;
+  --color-primary: #0f766e;
+  --color-primary-foreground: #ffffff;
+  --color-destructive: #b42318;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html, body {
+  background: var(--color-muted);
+  color: var(--color-foreground);
+}

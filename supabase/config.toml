@@ -1,0 +1,44 @@
+# Local Supabase config. Settings not listed here use Supabase CLI defaults.
+# Docs: https://supabase.com/docs/guides/local-development/cli/config
+project_id = "passdown"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+# Match the cloud project's Postgres version (Supabase dashboard > Settings > Infrastructure).
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[studio]
+enabled = true
+port = 54323
+
+[inbucket]
+enabled = true
+port = 54324
+
+[storage]
+enabled = true
+file_size_limit = "10MiB"
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000"]
+jwt_expiry = 3600
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+# Demo accounts are created by the server with email_confirm = true.
+enable_confirmations = false

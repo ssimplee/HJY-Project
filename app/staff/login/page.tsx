@@ -1,0 +1,30 @@
+"use client";
+
+import { useActionState } from "react";
+import { Warehouse } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, FormError, Input, Label } from "@/components/ui/primitives";
+import { signInStaff, type StaffLoginState } from "./actions";
+
+export default function StaffLoginPage() {
+  const [state, formAction, pending] = useActionState<StaffLoginState, FormData>(signInStaff, {});
+
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-md items-center px-4">
+      <Card className="w-full space-y-5">
+        <div className="flex items-center gap-2">
+          <Warehouse className="size-6 text-primary" aria-hidden />
+          <h1 className="text-lg font-semibold">Hub staff sign in</h1>
+        </div>
+        <form action={formAction} className="space-y-3">
+          <Label htmlFor="email">Email</Label>
+          <Input id="email" name="email" type="email" autoComplete="username" defaultValue="staff@hub.demo" required />
+          <Label htmlFor="password">Password</Label>
+          <Input id="password" name="password" type="password" autoComplete="current-password" required />
+          <FormError message={state.error} />
+          <Button type="submit" className="w-full" disabled={pending}>{pending ? "Signing in…" : "Sign in"}</Button>
+        </form>
+      </Card>
+    </main>
+  );
+}

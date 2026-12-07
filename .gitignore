@@ -1,0 +1,23 @@
+# deps / build
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# env (never commit real keys)
+.env
+.env.local
+.env.*.local
+
+# supabase local
+supabase/.branches/
+supabase/.temp/
+
+# scan test photos (may contain names on labels)
+scripts/photos/*
+!scripts/photos/.gitkeep
+
+# misc
+.DS_Store
+.vercel
