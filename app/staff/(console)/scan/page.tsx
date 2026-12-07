@@ -8,6 +8,8 @@ import { newBag } from "./actions";
 
 const DONE_MESSAGES: Record<string, string> = {
   confirmed: "Item confirmed and added to stock.",
+  reserved: "Item confirmed and reserved straight away for a family on the waitlist.",
+  held: "Item confirmed and held 48h for priority families (this size is in short supply).",
   rejected: "Item rejected (send for textile recycling).",
 };
 

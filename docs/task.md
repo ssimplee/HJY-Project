@@ -54,18 +54,20 @@
 - [x] Scan server action (`scan/actions.ts`, replaces `/api/scan`): Gemini → Zod → insert `pending_review` (FR-11)
 - [x] `/staff/review/[id]`: editable fields, confidence %, amber "Check this", privacy tick, confirm/reject, grade C blocked (FR-12–15)
 - [x] Manual fallback when no key / AI fails / times out (NFR-04)
-- [ ] Swap the plain confirm for `confirm_item()` once C builds it (serves the waitlist first)
+- [x] Confirm now calls `confirm_item()` (waitlist first, then hold/available) and stores `size_rank`
+- [x] Unmarked bottoms: "current bag" pairing with the previous item's school, AI evidence + candidate chips, inferred schools capped at 60% so staff always check
 
 ### B
 - [x] Mock Singpass `/verify` (server action, FR-03, 04) *(done early on Day 1)*
-- [ ] `/children/new` (FR-30)
-- [ ] `/home`: child cards *(priority badge done on Day 1)*
+- [x] `/children/new`: nickname, school, level (per school type), boy/girl, height, optional shoe size (FR-30)
+- [x] `/home`: child cards with suggested size + "Get uniforms" button (priority badge done on Day 1)
 
 ### C
-- [ ] `/lib/sizes.ts` (size charts + school size-label mapping) + `/lib/presets.ts` (full sets) (§6)
-- [ ] `allocate_request()` with hold filter + `skip locked` (§7.1)
-- [ ] `confirm_item()`: waitlist first, then hold/available (§7.2)
-- [ ] Test with SQL scripts: instant reserve, waitlist order P1 > P2 > P3, no double booking, caps
+- [x] `lib/sizes.ts` (labels S/M/L, chest/waist inches, age sizes, shoes → one rank scale; height → rank) + `lib/presets.ts` (full sets, caps) (§6)
+- [x] `allocate_request()` with hold filter + `skip locked` (§7.1)
+- [x] `confirm_item()`: waitlist first, then hold/available, notifies the family (§7.2)
+- [x] Tests: 16 pgTAP allocation tests (instant reserve, P1-before-P3, hold, permissions) + unit tests for sizes/caps
+- [x] `lib/requests.ts` `createRequest()` (server-side request + allocation), ready for the Day 3 form
 
 **End of Day 2 check:** a confirmed item becomes `available`, and a hard-coded request reserves it or is waitlisted.
 
@@ -79,12 +81,14 @@
 
 ### B
 - [ ] `/request` form: full set / choose items, sizes pre-filled from height, size-up toggle, collect/deliver, caps (FR-31–35)
-- [ ] `/api/allocate` hooked up to the form
+- [ ] Hook `createRequest()` (lib/requests.ts) up to the form
 - [ ] `/requests/[id]`: status per item with reason, collection code, delivery status (FR-34–36)
 
 ### C
-- [ ] `scarce_sizes` view + priority hold in `confirm_item` + `release_holds()` + cron (§7.3)
-- [ ] Notifications inserted for: reserved from waitlist, ready, about to expire (FR-36)
+- [x] Scarce check + 48h priority hold in `confirm_item` *(done early on Day 2)*
+- [ ] `release_holds()` + cron (§7.3)
+- [x] Notification for "reserved from waitlist" *(done early on Day 2)*
+- [ ] Notifications for: ready, about to expire (FR-36)
 - [ ] `wait_estimate()` + 28 days of seeded item history (§7A.3)
 
 **End of Day 3 check (the full flow works):** scan → confirm → request → reserved/waitlisted → packed → ready, with a notification.

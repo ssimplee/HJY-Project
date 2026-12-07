@@ -15,8 +15,8 @@ function config() {
 
 /** Acts as the signed-in user (RLS applies). Use in server components and actions. */
 export async function createSupabaseServer() {
+  const cookieStore = await cookies(); // first: marks the page as per-request (never prerendered)
   const { url, anonKey } = config();
-  const cookieStore = await cookies();
   return createServerClient(url, anonKey, {
     cookies: {
       getAll: () => cookieStore.getAll(),
@@ -40,6 +40,7 @@ export function createSupabaseAdmin() {
 
 /** Current user + profile, or null when signed out (or Supabase isn't set up yet). */
 export async function getSessionProfile() {
+  await cookies(); // per-request even when Supabase isn't configured, so redirects aren't baked in at build
   if (!isSupabaseConfigured()) return null;
   const supabase = await createSupabaseServer();
   const { data: { user } } = await supabase.auth.getUser();

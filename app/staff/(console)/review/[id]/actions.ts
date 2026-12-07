@@ -4,11 +4,12 @@ import { redirect } from "next/navigation";
 import { createSupabaseServer, getStaffSession } from "@/lib/supabase/server";
 import { parseReview } from "@/lib/review";
 import { setBagSchoolId } from "@/lib/staff-bag";
+import { sizeRankFromLabel } from "@/lib/sizes";
 
 export type ReviewState = { errors?: Record<string, string>; error?: string };
 
-// FR-13: staff confirm the (possibly corrected) fields; the item becomes available stock.
-// Day 2 (C) will replace the plain status update with confirm_item(), which first serves the waitlist.
+// FR-13: staff confirm the (possibly corrected) fields. confirm_item() then serves the waitlist first
+// (P1 > P2 > P3), holds scarce sizes for priority families, or makes the item available.
 export async function confirmItem(id: string, _prev: ReviewState, form: FormData): Promise<ReviewState> {
   if (!(await getStaffSession())) return { error: "Only hub staff can confirm items." };
   const supabase = await createSupabaseServer();
@@ -25,15 +26,19 @@ export async function confirmItem(id: string, _prev: ReviewState, form: FormData
   const result = parseReview(fields, { privacyFlags: item.privacy_flags, schoolIds: (schools ?? []).map((s) => s.id) });
   if (!result.ok) return { errors: result.errors };
 
+  const size_rank = sizeRankFromLabel(result.update.item_type, result.update.size_label);
   const { error } = await supabase
     .from("uniform_items")
-    .update({ ...result.update, status: "available", confirmed_at: new Date().toISOString() })
+    .update({ ...result.update, size_rank })
     .eq("id", id)
-    .eq("status", "pending_review"); // never re-confirm an item someone else already handled
-  if (error) return { error: `Could not confirm (${error.message}).` };
+    .eq("status", "pending_review"); // never touch an item someone else already handled
+  if (error) return { error: `Could not save (${error.message}).` };
+
+  const { data: outcome, error: confirmError } = await supabase.rpc("confirm_item", { p_item: id });
+  if (confirmError) return { error: `Could not confirm (${confirmError.message}).` };
   if (result.update.school_id) await setBagSchoolId(result.update.school_id);
 
-  redirect("/staff/scan?done=confirmed");
+  redirect(`/staff/scan?done=${outcome === "reserved" || outcome === "held" ? outcome : "confirmed"}`);
 }
 
 // FR-15: unwearable items (grade C, heavy stains, tears) go to textile recycling.

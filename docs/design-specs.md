@@ -357,7 +357,7 @@ You are the PassDown status assistant. You help families check their own uniform
 | Route | Auth | Does |
 |---|---|---|
 | `scanDonation` server action (`app/staff/(console)/scan/actions.ts`) | staff | upload photos → Gemini vision → insert pending item |
-| `POST /api/allocate` | family | create request → `allocate_request` |
+| `createRequest()` (`lib/requests.ts`, called from the request form's server action) | family | validate needs + ownership → insert request (service role) → `allocate_request` |
 | `POST /api/handover` | staff | collect / dispatch / deliver |
 | `POST /api/chat` | family | Gemini + read-only functions under the user's session |
 

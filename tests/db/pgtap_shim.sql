@@ -33,4 +33,6 @@ end $$;
 
 create function public.finish() returns setof text language sql as $$ select '# done'::text $$;
 
-grant execute on all functions in schema public to anon, authenticated, service_role;
+grant execute on function public.plan(int), public.ok(boolean, text), public.is(anyelement, anyelement, text),
+  public.lives_ok(text, text), public.throws_ok(text, char(5), text, text), public.finish()
+  to anon, authenticated, service_role;
