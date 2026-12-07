@@ -2,20 +2,29 @@ import "server-only";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
+import { SUPABASE_NOT_CONFIGURED, supabasePublicConfig } from "./env.ts";
 
-const url = () => process.env.NEXT_PUBLIC_SUPABASE_URL!;
+export { SUPABASE_NOT_CONFIGURED };
+export const isSupabaseConfigured = () => supabasePublicConfig() !== null;
+
+function config() {
+  const c = supabasePublicConfig();
+  if (!c) throw new Error(SUPABASE_NOT_CONFIGURED);
+  return c;
+}
 
 /** Acts as the signed-in user (RLS applies). Use in server components and actions. */
 export async function createSupabaseServer() {
+  const { url, anonKey } = config();
   const cookieStore = await cookies();
-  return createServerClient(url(), process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+  return createServerClient(url, anonKey, {
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll: (toSet) => {
         try {
           toSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
         } catch {
-          // Called from a server component: middleware refreshes the session instead.
+          // Called from a server component: proxy.ts refreshes the session instead.
         }
       },
     },
@@ -26,11 +35,12 @@ export async function createSupabaseServer() {
 export function createSupabaseAdmin() {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) throw new Error("SUPABASE_SERVICE_ROLE_KEY is not set");
-  return createClient(url(), key, { auth: { persistSession: false, autoRefreshToken: false } });
+  return createClient(config().url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
-/** Current user + profile, or null when signed out. */
+/** Current user + profile, or null when signed out (or Supabase isn't set up yet). */
 export async function getSessionProfile() {
+  if (!isSupabaseConfigured()) return null;
   const supabase = await createSupabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;

@@ -1,12 +1,13 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createSupabaseServer } from "@/lib/supabase/server";
+import { SUPABASE_NOT_CONFIGURED, createSupabaseServer, isSupabaseConfigured } from "@/lib/supabase/server";
 
 export type StaffLoginState = { error?: string };
 
 // Staff login (FR-05). Seeded account: staff@hub.demo / DEMO_USER_PASSWORD (npm run seed:users).
 export async function signInStaff(_prev: StaffLoginState, form: FormData): Promise<StaffLoginState> {
+  if (!isSupabaseConfigured()) return { error: SUPABASE_NOT_CONFIGURED };
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const password = String(form.get("password") ?? "");
   const supabase = await createSupabaseServer();

@@ -115,6 +115,8 @@ Then put the cloud URL + keys in Vercel's environment variables (not in git), an
 ## 6. Troubleshooting
 
 - **`db:start` fails:** Docker Desktop must be running. On Windows check WSL 2 is enabled.
-- **Sign-in says "Is Supabase running?":** check `.env.local` keys match `npx supabase status`.
+- **"Supabase isn't set up yet" / "Is Supabase running?":** the app runs without a database (landing + login screens work). Start Supabase (`npm run db:start`) and copy the keys from `npx supabase status` into `.env.local`, then restart `npm run dev`.
+- **"An Application Control policy has blocked this file" (Windows):** Smart App Control is blocking Next.js's compiler. Turn it off in Windows Security → App & browser control → Smart App Control, or develop inside WSL.
+- **"running scripts is disabled" when typing `npm` (PowerShell):** run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
 - **Postgres version warning on `db:start`:** set `major_version` in `supabase/config.jsonc` to the cloud project's version (Dashboard → Settings → Infrastructure).
 - **Icons fail to import after a `lucide-react` upgrade:** icon names occasionally change; pick the new name at lucide.dev.

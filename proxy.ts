@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { supabasePublicConfig } from "@/lib/supabase/env.ts";
 
 const FAMILY_PREFIXES = ["/home", "/request", "/requests", "/help", "/verify"];
 
@@ -7,22 +8,9 @@ const FAMILY_PREFIXES = ["/home", "/request", "/requests", "/help", "/verify"];
 // Role checks (family vs staff) happen in the layouts, which can read the profile.
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll: () => request.cookies.getAll(),
-        setAll: (toSet) => {
-          toSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request });
-          toSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
-        },
-      },
-    },
-  );
-
-  const { data: { user } } = await supabase.auth.getUser();
+  const sb = supabasePublicConfig();
+  // Before Supabase is set up, treat everyone as signed out so public pages still work.
+  const user = sb ? await getUser(sb, request, (r) => (response = r)) : null;
   const path = request.nextUrl.pathname;
 
   if (!user) {
@@ -33,6 +21,30 @@ export async function proxy(request: NextRequest) {
     }
   }
   return response;
+}
+
+async function getUser(
+  { url, anonKey }: { url: string; anonKey: string },
+  request: NextRequest,
+  setResponse: (r: NextResponse) => void,
+) {
+  const supabase = createServerClient(url, anonKey, {
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll: (toSet) => {
+        toSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        const response = NextResponse.next({ request });
+        toSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        setResponse(response);
+      },
+    },
+  });
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    return user;
+  } catch {
+    return null; // Supabase not reachable (e.g. not started): behave as signed out.
+  }
 }
 
 export const config = {

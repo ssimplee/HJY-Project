@@ -1,7 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createSupabaseAdmin, createSupabaseServer } from "@/lib/supabase/server";
+import {
+  SUPABASE_NOT_CONFIGURED, createSupabaseAdmin, createSupabaseServer, isSupabaseConfigured,
+} from "@/lib/supabase/server";
 import { NOT_STUDENT_MESSAGE, isStudentEmail, isValidOtp, normaliseEmail } from "@/lib/mock/sso";
 
 export type LoginState = { error?: string };
@@ -9,6 +11,7 @@ export type LoginState = { error?: string };
 // Mock school SSO (FR-01, FR-02). In the real version this is MOE/iCON sign-in.
 // Demo accounts share DEMO_USER_PASSWORD and are created on first sign-in.
 export async function signInStudent(_prev: LoginState, form: FormData): Promise<LoginState> {
+  if (!isSupabaseConfigured()) return { error: SUPABASE_NOT_CONFIGURED };
   const email = normaliseEmail(String(form.get("email") ?? ""));
   const otp = String(form.get("otp") ?? "");
 
