@@ -40,7 +40,7 @@ Companion to `requirements.md` (FR/NFR IDs are referenced below). Draft v0.2.
 | Framework | Next.js 16 (App Router, TypeScript) | Server Actions for mutations; `proxy.ts` (formerly middleware) refreshes sessions |
 | UI | Tailwind + shadcn/ui | `lucide-react` icons |
 | DB / Auth / Storage | Supabase | RLS, Realtime, `pg_cron` for expiry and hold release |
-| AI | Gemini Flash (latest available, e.g. `gemini-2.5-flash`) via `@google/genai` | `responseSchema` for the scan, function calling for the chatbot |
+| AI | Gemini (default `gemini-3.5-flash-lite`; set `GEMINI_MODEL` to change; Google retires old models, so check AI Studio if you get a 404) via `@google/genai` | `responseSchema` for the scan, function calling for the chatbot |
 | Validation | Zod | |
 | Excel export | SheetJS (`xlsx`) | Exports the current table view on the client |
 | Hosting | Vercel + Supabase cloud | Free tiers |

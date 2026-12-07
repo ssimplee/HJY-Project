@@ -55,7 +55,7 @@ export async function scanUniform(opts: {
 
   const ai = new GoogleGenAI({ apiKey });
   const call = ai.models.generateContent({
-    model: opts.model ?? process.env.GEMINI_MODEL ?? "gemini-2.5-flash",
+    model: opts.model ?? process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite",
     contents: [{
       role: "user",
       parts: [
