@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createSupabaseServer, getStaffSession } from "@/lib/supabase/server";
 import { parseReview } from "@/lib/review";
+import { setBagSchoolId } from "@/lib/staff-bag";
 
 export type ReviewState = { errors?: Record<string, string>; error?: string };
 
@@ -30,6 +31,7 @@ export async function confirmItem(id: string, _prev: ReviewState, form: FormData
     .eq("id", id)
     .eq("status", "pending_review"); // never re-confirm an item someone else already handled
   if (error) return { error: `Could not confirm (${error.message}).` };
+  if (result.update.school_id) await setBagSchoolId(result.update.school_id);
 
   redirect("/staff/scan?done=confirmed");
 }

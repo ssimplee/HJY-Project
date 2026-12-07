@@ -2,7 +2,10 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { CONDITIONS, GENDERS, ITEM_TYPES, PRIVACY_FLAGS, type School } from "../domain.ts";
 import { ScanResult } from "./schemas.ts";
-import { buildScanPrompt, lowConfidenceFields, overallConfidence, sanitiseSchoolId } from "./scan-prompt.ts";
+import {
+  SCHOOL_EVIDENCE, buildScanPrompt, capSchoolConfidence, lowConfidenceFields, overallConfidence, sanitiseCandidates,
+  sanitiseSchoolId, type ScanContext,
+} from "./scan-prompt.ts";
 
 export interface ScanImage { mimeType: string; base64: string }
 
@@ -20,6 +23,8 @@ const responseSchema = {
     school_id: { type: Type.STRING, nullable: true },
     is_general_item: { type: Type.BOOLEAN },
     school_confidence: { type: Type.NUMBER },
+    school_evidence: { type: Type.STRING, enum: [...SCHOOL_EVIDENCE] },
+    school_candidates: { type: Type.ARRAY, items: { type: Type.STRING } },
     item_type: { type: Type.STRING, enum: [...ITEM_TYPES] },
     item_type_confidence: { type: Type.NUMBER },
     gender: { type: Type.STRING, enum: [...GENDERS] },
@@ -31,7 +36,7 @@ const responseSchema = {
     notes: { type: Type.STRING },
   },
   required: [
-    "school_id", "is_general_item", "school_confidence", "item_type", "item_type_confidence", "gender",
+    "school_id", "is_general_item", "school_confidence", "school_evidence", "school_candidates", "item_type", "item_type_confidence", "gender",
     "size_label", "size_confidence", "condition", "defects", "privacy_flags", "notes",
   ],
 };
@@ -39,6 +44,7 @@ const responseSchema = {
 export async function scanUniform(opts: {
   images: ScanImage[];
   schools: School[];
+  context?: ScanContext;
   apiKey?: string;
   model?: string;
   timeoutMs?: number;
@@ -53,7 +59,7 @@ export async function scanUniform(opts: {
     contents: [{
       role: "user",
       parts: [
-        { text: buildScanPrompt(opts.schools) },
+        { text: buildScanPrompt(opts.schools, opts.context) },
         ...opts.images.map((img) => ({ inlineData: { mimeType: img.mimeType, data: img.base64 } })),
       ],
     }],
@@ -69,6 +75,11 @@ export async function scanUniform(opts: {
 
   const raw: unknown = JSON.parse(response.text ?? "null");
   const parsed = ScanResult.parse(raw);
-  const result = { ...parsed, school_id: sanitiseSchoolId(parsed.school_id, opts.schools) };
+  const result = {
+    ...parsed,
+    school_id: sanitiseSchoolId(parsed.school_id, opts.schools),
+    school_confidence: capSchoolConfidence(parsed.school_confidence, parsed.school_evidence),
+    school_candidates: sanitiseCandidates(parsed.school_candidates, opts.schools),
+  };
   return { result, overall: overallConfidence(result), lowFields: lowConfidenceFields(result), raw };
 }

@@ -4,6 +4,7 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/primitives";
 import { GENERAL_ITEM } from "@/lib/review";
 import { ReviewForm, type ReviewItem } from "./review-form";
+import { getBagSchoolId } from "@/lib/staff-bag";
 
 const AI_NOTICE: Record<string, string> = {
   "no-key": "AI is off (no GEMINI_API_KEY). Fill in the details by hand.",
@@ -24,6 +25,7 @@ export default async function ReviewPage({ params, searchParams }: {
     supabase.from("schools").select("id, name").order("name"),
   ]);
   if (!item) notFound();
+  const bagSchoolId = await getBagSchoolId();
 
   const { data: signed } = await supabase.storage.from("uniform-photos").createSignedUrls(item.photo_paths, 600);
   const raw = (item.ai_raw ?? {}) as Record<string, unknown>;
@@ -44,6 +46,9 @@ export default async function ReviewPage({ params, searchParams }: {
       size_label: conf("size_confidence"),
     },
     notes: typeof raw.notes === "string" ? raw.notes : "",
+    evidence: typeof raw.school_evidence === "string" ? raw.school_evidence : null,
+    candidates: Array.isArray(raw.school_candidates) ? (raw.school_candidates as string[]) : [],
+    bagSchoolId,
   };
 
   return (

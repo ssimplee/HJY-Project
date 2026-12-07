@@ -38,3 +38,25 @@ test("unknown or made-up school ids become null", () => {
   assert.equal(sanitiseSchoolId("s-999", schools), null);
   assert.equal(sanitiseSchoolId(null, schools), null);
 });
+
+import { INFERRED_SCHOOL_MAX, capSchoolConfidence, sanitiseCandidates } from "../../lib/ai/scan-prompt.ts";
+
+test("bag context is mentioned only when there is a previous school", () => {
+  assert.doesNotMatch(buildScanPrompt(schools), /same donation bag/);
+  assert.match(buildScanPrompt(schools, { previousSchool: { id: "s-1", name: "Alpha Secondary" } }), /same donation bag was from Alpha Secondary \(s-1\)/);
+});
+
+test("school guesses without a visible marking are capped so staff always check them", () => {
+  assert.equal(capSchoolConfidence(0.95, "text_or_crest"), 0.95);
+  for (const ev of ["colour_match", "bag_context", "none"] as const) {
+    assert.equal(capSchoolConfidence(0.95, ev), INFERRED_SCHOOL_MAX);
+    assert.ok(capSchoolConfidence(0.95, ev) < LOW_CONFIDENCE, "inferred school must show as Check this");
+  }
+  assert.equal(capSchoolConfidence(0.3, "colour_match"), 0.3);
+});
+
+test("candidates: only known ids, no duplicates, max 3", () => {
+  assert.deepEqual(sanitiseCandidates(["s-2", "x", "s-2", "s-1"], schools), ["s-2", "s-1"]);
+  const many = [1, 2, 3, 4].map((n) => ({ id: `k${n}` }));
+  assert.equal(sanitiseCandidates(["k1", "k2", "k3", "k4"], many).length, 3);
+});

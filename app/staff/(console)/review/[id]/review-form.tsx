@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, type ReactNode } from "react";
+import { useActionState, useState, type ReactNode } from "react";
 import { ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, FormError, Input, Label } from "@/components/ui/primitives";
@@ -21,7 +21,17 @@ export interface ReviewItem {
   privacyFlags: string[];
   confidence: { school: number | null; item_type: number | null; size_label: number | null };
   notes: string;
+  evidence: string | null;
+  candidates: string[];
+  bagSchoolId: string | null;
 }
+
+const EVIDENCE_LABELS: Record<string, string> = {
+  text_or_crest: "AI read the school's embroidery / crest",
+  colour_match: "AI guessed from colours (no marking): please check",
+  bag_context: "AI assumed same school as the previous item in this bag: please check",
+  none: "No school marking found: please choose",
+};
 
 const ITEM_LABELS: Record<string, string> = {
   shirt: "Shirt", blouse: "Blouse", shorts: "Shorts", pants: "Long pants", skirt: "Skirt", pinafore: "Pinafore",
@@ -59,6 +69,10 @@ function Field({ id, label, confidence, error, children }: {
 export function ReviewForm({ item, schools }: { item: ReviewItem; schools: { id: string; name: string }[] }) {
   const [state, formAction, pending] = useActionState<ReviewState, FormData>(confirmItem.bind(null, item.id), {});
   const e = state.errors ?? {};
+  const [school, setSchool] = useState(item.school);
+  const nameOf = (id: string) => schools.find((s) => s.id === id)?.name;
+  // Quick picks: same bag first, then the AI's candidates.
+  const picks = [...new Set([item.bagSchoolId, ...item.candidates].filter((id): id is string => !!id && !!nameOf(id)))];
 
   return (
     <Card>
@@ -75,11 +89,22 @@ export function ReviewForm({ item, schools }: { item: ReviewItem; schools: { id:
         )}
 
         <Field id="school" label="School" confidence={item.confidence.school} error={e.school}>
-          <select id="school" name="school" defaultValue={item.school} className={selectClass}>
+          {item.evidence && <p className="text-xs text-muted-foreground">{EVIDENCE_LABELS[item.evidence] ?? ""}</p>}
+          <select id="school" name="school" value={school} onChange={(ev) => setSchool(ev.target.value)} className={selectClass}>
             <option value="">Choose…</option>
             {schools.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             <option value={GENERAL_ITEM}>General item (no school, e.g. shoes)</option>
           </select>
+          {picks.length > 0 && (
+            <div className="flex flex-wrap gap-2 pt-1">
+              {picks.map((id) => (
+                <button key={id} type="button" onClick={() => setSchool(id)}
+                  className={cn("min-h-9 rounded-full border px-3 text-xs", school === id ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary")}>
+                  {id === item.bagSchoolId ? "Same bag: " : ""}{nameOf(id)}
+                </button>
+              ))}
+            </div>
+          )}
         </Field>
 
         <div className="grid grid-cols-2 gap-2">

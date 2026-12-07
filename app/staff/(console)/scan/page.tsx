@@ -2,6 +2,9 @@ import Link from "next/link";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { Badge, Card } from "@/components/ui/primitives";
 import { ScanForm } from "./scan-form";
+import { getBagSchoolId } from "@/lib/staff-bag";
+import { Button } from "@/components/ui/button";
+import { newBag } from "./actions";
 
 const DONE_MESSAGES: Record<string, string> = {
   confirmed: "Item confirmed and added to stock.",
@@ -17,6 +20,10 @@ export default async function ScanPage({ searchParams }: { searchParams: Promise
     .eq("status", "pending_review")
     .order("created_at", { ascending: false })
     .limit(20);
+  const bagId = await getBagSchoolId();
+  const { data: bagSchool } = bagId
+    ? await supabase.from("schools").select("name").eq("id", bagId).maybeSingle()
+    : { data: null };
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -27,6 +34,13 @@ export default async function ScanPage({ searchParams }: { searchParams: Promise
 
       {done && DONE_MESSAGES[done] && (
         <p role="status" className="rounded-lg bg-emerald-50 px-4 py-2 text-sm text-emerald-900">{DONE_MESSAGES[done]}</p>
+      )}
+
+      {bagSchool && (
+        <form action={newBag} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-background px-4 py-2 text-sm">
+          <span>Current bag: <strong>{bagSchool.name}</strong>. Unmarked items will be matched to it (you still confirm).</span>
+          <Button variant="outline" size="sm">Start new bag</Button>
+        </form>
       )}
 
       <ScanForm aiEnabled={Boolean(process.env.GEMINI_API_KEY)} />

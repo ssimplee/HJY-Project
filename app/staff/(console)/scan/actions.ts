@@ -6,6 +6,7 @@ import { createSupabaseServer, getStaffSession } from "@/lib/supabase/server";
 import { checkPhoto } from "@/lib/review";
 import { scanUniform } from "@/lib/ai/scan";
 import type { School } from "@/lib/domain";
+import { getBagSchoolId, setBagSchoolId } from "@/lib/staff-bag";
 
 export type ScanState = { error?: string };
 
@@ -49,7 +50,9 @@ export async function scanDonation(_prev: ScanState, form: FormData): Promise<Sc
         mimeType: f.type,
         base64: Buffer.from(await f.arrayBuffer()).toString("base64"),
       })));
-      ai = await scanUniform({ images, schools: (schools ?? []) as School[] });
+      const bagId = await getBagSchoolId();
+      const previousSchool = (schools ?? []).find((s) => s.id === bagId) ?? null;
+      ai = await scanUniform({ images, schools: (schools ?? []) as School[], context: { previousSchool } });
     } catch (err) {
       aiError = "failed";
       console.error("[scan] AI failed:", (err as Error).message);
@@ -80,4 +83,11 @@ export async function scanDonation(_prev: ScanState, form: FormData): Promise<Sc
   if (insertError || !item) return { error: `Could not save the item (${insertError?.message}).` };
 
   redirect(`/staff/review/${item.id}${aiError ? `?ai=${aiError}` : ""}`);
+}
+
+/** Staff start a new donation bag: forget the previous school. */
+export async function newBag(): Promise<void> {
+  if (!(await getStaffSession())) return;
+  await setBagSchoolId(null);
+  redirect("/staff/scan");
 }

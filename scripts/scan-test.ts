@@ -9,23 +9,22 @@ import { extname, join } from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import type { School } from "../lib/domain.ts";
 import { scanUniform } from "../lib/ai/scan.ts";
+import { parseSeedSchools } from "../lib/seed-schools.ts";
 
 const PHOTOS = join(import.meta.dirname, "photos");
 const MIME: Record<string, string> = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp" };
 
+// Uses the real DB when it's running, otherwise the schools written in supabase/seed.sql.
 async function loadSchools(): Promise<School[]> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) {
-    console.warn("! Supabase not configured: scanning without a school list (school will be null).");
-    return [];
+  if (url && key) {
+    const { data, error } = await createClient(url, key).from("schools").select("id, name, level, colour_notes");
+    if (!error && data?.length) return data as School[];
   }
-  const { data, error } = await createClient(url, key).from("schools").select("id, name, level, colour_notes");
-  if (error) {
-    console.warn(`! Could not load schools (${error.message}). Is \`npx supabase start\` running?`);
-    return [];
-  }
-  return data as School[];
+  const seed = parseSeedSchools(await readFile(join(import.meta.dirname, "../supabase/seed.sql"), "utf8"));
+  console.warn(`(Supabase not reachable: using the ${seed.length} schools from supabase/seed.sql)`);
+  return seed;
 }
 
 const schools = await loadSchools();
@@ -49,6 +48,7 @@ for (const item of items) {
     const { result, overall, lowFields } = await scanUniform({ images, schools });
     const school = schools.find((s) => s.id === result.school_id)?.name ?? (result.is_general_item ? "general item" : "unknown");
     console.log(`\n✔ ${item.name} (${Date.now() - started} ms, overall confidence ${overall.toFixed(2)})`);
+    console.log(`  school evidence: ${result.school_evidence}; candidates: ${result.school_candidates.map((id) => schools.find((s) => s.id === id)?.name).join(", ") || "-"}`);
     console.log(`  ${school} · ${result.item_type} · ${result.gender} · size ${result.size_label ?? "?"} · condition ${result.condition}`);
     if (result.defects.length) console.log(`  defects: ${result.defects.join(", ")}`);
     if (result.privacy_flags.length) console.log(`  ⚠ privacy: ${result.privacy_flags.join(", ")}`);
