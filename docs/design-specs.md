@@ -189,7 +189,10 @@ Staff photographs garment (+ label) on /staff/scan
         server: upload to Storage → Gemini (vision) + real school list + responseSchema
    ─► Zod-validate ─► insert uniform_items (pending_review)
    ─► /staff/review/[id]: editable fields, confidence bars, privacy flags
+        privacy flag? ─► Confirm disabled ─► "Retake photos": new photos, AI re-check, old photos deleted
+                         (or Reject: flagged photos deleted). DB trigger guard_privacy_flags() enforces this.
    ─► Confirm ─► confirm_item() (§7.2): waitlist first, else hold or available
+   ─► Later corrections: /staff/inventory/[id] ─► update_stock_item() (re-offers to waitlist) or retire_stock_item()
 ```
 
 ### 5.2 Response schema
@@ -347,8 +350,9 @@ You are the PassDown status assistant. You help families check their own uniform
 |---|---|---|
 | `/staff` | Impact counter strip + today's work: to review, to pack, collections due | 50 |
 | `/staff/scan` | Camera/upload (garment + label), queue | 10, 16 |
-| `/staff/review/[id]` | AI fields with confidence, privacy flags, confirm/reject | 11–15 |
+| `/staff/review/[id]` | AI fields with confidence, privacy flags (retake required), confirm/reject | 11–15 |
 | `/staff/inventory` | Filterable live table + Export to Excel | 20–21 |
+| `/staff/inventory/[id]` | Correct details or remove an available item (with reason) | 25 |
 | `/staff/packing` | Reserved items to pack → mark ready | §7.4 |
 | `/staff/handover` | Collection code → check ID → collected. Delivery list → dispatched → delivered | 22–23 |
 | `/staff/gaps` | Waitlisted demand vs stock, scarce sizes | 24 |
@@ -417,4 +421,5 @@ DEMO_MODE=true                 # persona picker, OTP hint, "Release holds now", 
 | Priority hold makes general families wait for no reason | Hold only on scarce sizes, 48 h maximum, released automatically |
 | Chatbot makes up wait times or leaks data | Numbers come only from `wait_estimate()`, read-only functions under user RLS |
 | Judges question the mocks or the use of real schools | "Proof of concept" badges, "not affiliated" note, a "real version" slide |
+| AI misses a child in a photo | Scan page tells staff never to photograph children; staff reject any photo with a person; DB blocks confirming flagged items |
 | Scope creep | MoSCoW in requirements, cut list in task.md |

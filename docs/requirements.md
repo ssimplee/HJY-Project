@@ -75,7 +75,7 @@ Priority: **M** = must have for the demo, **S** = should have, **C** = could hav
 | FR-11 | AI returns: school (from the real schools list, or "general item"), item type, gender, size label, condition grade (A/B/C), defects, confidence | M |
 | FR-12 | Review screen shows the AI's guesses as editable fields. Low confidence (< 0.7) is highlighted | M |
 | FR-13 | Staff confirm the item and it becomes `available` (or is held, see FR-44) | M |
-| FR-14 | AI flags a **visible name tag / written name** or a **person** in the photo, and asks staff to remove the tag or retake | S |
+| FR-14 | AI flags a **visible name tag / written name** or a **person** in the photo. A flagged item can only be confirmed after staff **retake the photos and they pass the AI check again** (no tick-box override; enforced in the database). Flagged photos are deleted on retake or reject | M |
 | FR-15 | Items graded C (unwearable) are marked `rejected` / sent to textile recycling | S |
 | FR-16 | Batch mode: queue several photos and review them one after another | C |
 
@@ -87,6 +87,7 @@ Priority: **M** = must have for the demo, **S** = should have, **C** = could hav
 | FR-22 | **Collection handover:** staff type in the family's collection code, check the name against an ID, and mark the items `collected` | M |
 | FR-23 | **Delivery handover (proof of concept):** list of delivery requests, then staff mark them dispatched and then delivered. The home address is deleted once delivered | S |
 | FR-24 | Stock-gap view: which school/item/size combinations have waitlisted demand but no stock | S |
+| FR-25 | Staff can **correct or remove available stock** after confirmation. A corrected item is re-offered to the waitlist (priority hold respected); reserved items can't be edited; removed items are kept as rejected with the reason | S |
 
 ### 4.4 Family: requesting uniforms
 | ID | Requirement | Pri |

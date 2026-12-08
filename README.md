@@ -57,6 +57,8 @@ npm run dev         # http://localhost:3000
 | `npm run db:start` / `db:stop` | Start / stop local Supabase |
 | `npm run db:reset` | Rebuild the local DB from migrations + seed, then seed users |
 | `npm run seed:users` | (Re)create `staff@hub.demo` |
+| `npm run demo:reset` | Restore the demo scenario (waitlisted general family for the "priority family first" moment) |
+| `npm run seed:users:cloud` | Create the staff account in the **cloud** project (reads `.env.cloud`) |
 | `npm run scan:test` | Try Gemini on photos in `scripts/photos/<item>/1.jpg, 2.jpg` (see the script header) |
 
 **Before every push:** `npm test && npm run test:db && npm run build`.
@@ -73,6 +75,7 @@ npm run dev         # http://localhost:3000
 - **Security rules (RLS):** families can only *read* their own data. Anything that sets priority, creates requests or reserves items runs on the server (`createSupabaseAdmin()` or a `security definer` function). Every new table needs RLS + a test in `supabase/tests/`.
 - **Secrets:** only in `.env.local` (git-ignored). `SUPABASE_SERVICE_ROLE_KEY` and `GEMINI_API_KEY` are server-only: never prefix them with `NEXT_PUBLIC_` or import `lib/supabase/server.ts` in client components.
 - **No AI for show:** AI is used only for scanning donations and the status chatbot (requirements §3.1).
+- **Privacy:** never photograph children. If the AI flags a person or a name tag, the item can only be confirmed after a retake that passes the AI check again (enforced in the database); flagged photos are deleted on retake or reject.
 - **Mocks are labelled:** school sign-in and Singpass are proof-of-concept screens with a badge (`<PocBadge />`).
 - **Domain constants** in `lib/domain.ts` must match the Postgres enums; `npm test` fails if they drift.
 
@@ -83,34 +86,50 @@ app/
   page.tsx                 landing
   login/                   mock school SSO (+ signOut action)
   verify/                  mock Singpass, persona picker
-  (family)/                bottom-tab shell: home, request, requests, help
+  (family)/                bottom-tab shell: home, children/new, request, requests/[id], catalogue, faq, help (chatbot)
+  api/chat/                status chatbot endpoint (Gemini + read-only lookups under the family's session)
   staff/login/             staff sign-in
-  staff/(console)/         sidebar shell: dashboard, scan, inventory, packing, handover, gaps
-components/ui/             button + primitives (Input, Label, Card, Badge, PocBadge, FormError)
+  staff/(console)/         sidebar shell: dashboard, scan, review/[id], inventory (+ [id] edit/remove),
+                           packing, handover, gaps
+components/                ui primitives, ItemPhotos, notification bell, chat session
 lib/
   domain.ts                shared enums/types (match the DB)
   mock/{sso,personas}.ts   pure mock rules (unit-tested)
-  ai/{scan,scan-prompt,schemas}.ts   Gemini scan
+  ai/                      scan (Gemini vision) + chat (prompt, tools)
+  review.ts children.ts sizes.ts presets.ts   pure validation / sizing / caps (unit-tested)
+  requests.ts              server-side request creation + allocation
   supabase/server.ts       server client, admin client, getSessionProfile()
 proxy.ts                   session refresh + signed-out redirects (Next 16 "proxy", formerly middleware)
 supabase/
-  migrations/              schema, RLS, storage (source of truth for the DB)
-  seed.sql                 hub + schools (placeholders: replace with real schools)
-  tests/rls.test.sql       pgTAP tests
-scripts/                   seed-users.ts, scan-test.ts
+  migrations/              schema, RLS, storage, allocation, Day 3/4 ops, stock edits, privacy guard
+  seed.sql                 5 real schools, demo hub, 28 days of demo donations
+  tests/*.test.sql         pgTAP tests (RLS, allocation, Day 3/4, stock edits, privacy, seed sanity)
+scripts/                   seed-users.ts, scan-test.ts, demo-reset.ts
 tests/unit/                node:test unit tests
 tests/db/                  plain-Postgres runner for the pgTAP tests
 docs/                      requirements, design specs, task list
 ```
 
-## 5. Moving to the cloud Supabase (later, with Vercel)
+## 5. Deploying (cloud Supabase + Vercel)
 
-```bash
-npx supabase login
-npx supabase link --project-ref <your-project-ref>
-npx supabase db push          # applies the same migrations to the cloud project
-```
-Then put the cloud URL + keys in Vercel's environment variables (not in git), and run `npm run seed:users` once against the cloud values.
+Vercel builds **`main`** as the live site; every other branch gets a preview link.
+
+**First time**
+1. Supabase dashboard → Database → Extensions: enable **pg_cron** (lets reservations expire automatically; without it, use the staff "Run expiry now" button).
+2. Push the database (same migrations as local) and the demo seed:
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref <your-project-ref>
+   npx supabase db push --include-seed
+   ```
+3. Create `.env.cloud` (git-ignored) with the cloud URL + keys, a **strong** `DEMO_USER_PASSWORD`, then `npm run seed:users:cloud`.
+4. Vercel → Add New → Project → import the repo; add every variable from `.env.cloud` (plus `GEMINI_API_KEY`, `GEMINI_MODEL`, `DEMO_MODE=true`) under Environment Variables; deploy.
+5. Supabase → Authentication → URL Configuration: set **Site URL** to the Vercel URL.
+
+**Every update after that**
+- Code: merge into `main` → Vercel redeploys automatically.
+- Database: if the merge added files in `supabase/migrations/`, run `npx supabase db push` (Vercel never touches the database).
+- Changed a Vercel environment variable? Redeploy (Deployments → ⋯ → Redeploy).
 
 ## 6. Troubleshooting
 
