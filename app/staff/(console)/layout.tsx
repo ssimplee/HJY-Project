@@ -22,7 +22,8 @@ export default async function StaffLayout({ children }: { children: ReactNode })
   if (session.profile.role !== "staff" && session.profile.role !== "admin") redirect("/home");
 
   return (
-    <div className="flex min-h-dvh">
+    <div className="flex min-h-dvh min-w-0">
+      <a href="#staff-content" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-background focus:px-4 focus:py-2 focus:outline-2 focus:outline-primary">Skip to content</a>
       <aside className="hidden w-60 shrink-0 flex-col border-r border-border bg-background p-4 md:flex">
         <p className="mb-6 px-2 font-semibold text-primary">PassDown Hub</p>
         <nav aria-label="Staff" className="flex flex-1 flex-col gap-1">
@@ -35,7 +36,26 @@ export default async function StaffLayout({ children }: { children: ReactNode })
         </nav>
         <form action={signOut}><Button variant="ghost" size="sm" className="w-full">Sign out</Button></form>
       </aside>
-      <main className="flex-1 p-6">{children}</main>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 border-b border-border bg-background md:hidden">
+          <div className="flex min-h-14 items-center justify-between gap-3 px-4">
+            <p className="font-semibold text-primary">PassDown Hub</p>
+            <form action={signOut}><Button variant="ghost" size="sm">Sign out</Button></form>
+          </div>
+          <nav aria-label="Staff mobile" className="overflow-x-auto">
+            <ul className="flex w-max min-w-full px-2 pb-2">
+              {nav.map(({ href, label, icon: Icon }) => (
+                <li key={href}>
+                  <Link href={href} className="flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary">
+                    <Icon className="size-4" aria-hidden />{label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </header>
+        <main id="staff-content" className="min-w-0 flex-1 p-4 sm:p-6">{children}</main>
+      </div>
     </div>
   );
 }
