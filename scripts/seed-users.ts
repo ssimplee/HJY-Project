@@ -28,10 +28,13 @@ if (!staffId) {
   staffId = data.user.id;
 }
 
-const { error: roleError } = await admin
+// Upsert, not update: an account created before the tables existed has no profile row yet.
+const { data: profile, error: roleError } = await admin
   .from("profiles")
-  .update({ role: "staff", display_name: "Demo Hub Staff" })
-  .eq("id", staffId);
+  .upsert({ id: staffId, role: "staff", display_name: "Demo Hub Staff" }, { onConflict: "id" })
+  .select("role")
+  .single();
 if (roleError) throw roleError;
+if (profile?.role !== "staff") throw new Error("Staff role was not saved. Check the profiles table.");
 
 console.log(`Staff account ready: ${STAFF_EMAIL} / (DEMO_USER_PASSWORD)`);
