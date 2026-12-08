@@ -42,9 +42,17 @@ Return JSON matching the schema. Rules:
   from the same bag and the colours do not contradict it; otherwise "none" with school_id null.
 - Without "text_or_crest", school_confidence must be 0.6 or lower so staff check it.
 - school_candidates: up to 3 school ids that could fit, most likely first (empty if you have no idea).
-- size_label: copy exactly what the label says; null if unreadable.
+- Treat a stitched or handwritten personal name as a privacy flag, not as evidence of the school.
+- size_label: copy the size exactly from the label. Do not fill in a hidden digit or convert between age,
+  chest, waist, letter and shoe sizes. Ignore washing temperatures, fabric percentages and product codes.
+  If two visible size markings disagree, use the clearest garment-size marking, lower size_confidence and
+  explain the conflict in notes. Use null when the size itself is unreadable.
+- Decide item_type from the whole garment, not from a generic care-label description. If the whole garment
+  and label photo appear to show different items, lower item_type_confidence and say so in notes.
 - condition: A = like new, B = visible wear but fine for school, C = torn, heavily stained or unwearable.
-- privacy_flags: "name_tag" if any personal name is visible; "person_in_photo" if any part of a person is visible.
+- Judge condition from the whole garment; do not treat shadows, folds or label wear as garment defects.
+- privacy_flags: "name_tag" if any personal name is visible anywhere, including handwriting on the care label;
+  "person_in_photo" if any part of a person is visible, even a hand or reflection.
 - Give honest confidences between 0 and 1.`;
 }
 

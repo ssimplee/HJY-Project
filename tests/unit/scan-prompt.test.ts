@@ -15,6 +15,10 @@ test("prompt lists every school id with its notes", () => {
   assert.match(prompt, /- s-1: Alpha Secondary \(secondary\)\. Look: white shirt, navy shorts/);
   assert.match(prompt, /- s-2: Beta Primary \(primary\)\. Look: no notes/);
   assert.match(prompt, /name_tag/);
+  assert.match(prompt, /Do not fill in a hidden digit/);
+  assert.match(prompt, /personal name as a privacy flag, not as evidence of the school/);
+  assert.match(prompt, /appear to show different items/);
+  assert.match(prompt, /even a hand or reflection/);
 });
 
 test("prompt still works with no schools configured", () => {
