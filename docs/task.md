@@ -103,11 +103,11 @@
 - [ ] Improve the scan prompt using failure cases from the test photos
 
 ### B
-- [ ] Realtime notification bell (FR-36)
-- [ ] `/catalogue` (any school + general items, "held for priority families" label) (FR-33)
-- [ ] `/faq` page + `/content/faq.md` (FR-60)
-- [ ] `/help` chat UI + floating button + question chips + fallback (§7A.5)
-- [ ] Polish pass: "Proof of concept" badges, mobile, 200% zoom
+- [x] Realtime notification bell (FR-36)
+- [x] `/catalogue` (any school + general items, "held for priority families" label) (FR-33)
+- [x] `/faq` page + `/content/faq.md` (FR-60)
+- [x] `/help` chat UI + floating button + question chips + fallback (§7A.5)
+- [x] Polish pass: "Proof of concept" badges, mobile, 200% zoom
 
 ### C
 - [ ] `/api/chat`: Gemini function calling, 4 read-only functions under the user's session (FR-61–64)
