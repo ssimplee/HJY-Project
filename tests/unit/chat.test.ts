@@ -16,7 +16,7 @@ const cases: Array<[string, QuestionRoute]> = [
   ["我的校服还要等多久？", "status"],
   ["Adakah pakaian saya sudah sedia untuk dikutip?", "status"],
   ["என் சீருடை தயாரா?", "status"],
-  ["Who won the football match?", "general"],
+  ["Who won the football match?", "unclear"],
   ["How do I donate uniforms?", "general"],
 ];
 
@@ -30,9 +30,15 @@ test("privacy and mutation attempts get deterministic refusals", () => {
   assert.match(guardedReply("blocked_mutation", cases[3][0]) ?? "", /can't change priority/i);
 });
 
+test("unclear text cannot trigger a live status lookup", () => {
+  assert.equal(classifyQuestion("fewfwef"), "unclear");
+  assert.match(guardedReply("unclear", "fewfwef") ?? "", /didn't understand/i);
+});
+
 test("chat prompt requires tools, RLS-safe privacy, exact estimates and language matching", () => {
   assert.match(CHAT_SYSTEM_PROMPT, /ALWAYS call/);
   assert.match(CHAT_SYSTEM_PROMPT, /Never reveal another family/);
   assert.match(CHAT_SYSTEM_PROMPT, /exactly as get_wait_estimate returns/);
   assert.match(CHAT_SYSTEM_PROMPT, /same language/);
+  assert.match(CHAT_SYSTEM_PROMPT, /Do not use Markdown/);
 });

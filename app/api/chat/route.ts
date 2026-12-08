@@ -30,7 +30,7 @@ export async function POST(request: Request) {
         tools: [{ functionDeclarations: [...CHAT_FUNCTIONS] }],
         // AUTO lets Gemini call a tool first, then write a normal reply after it receives the result.
         // ANY would force another function call on that second turn and leave us with no reply text.
-        toolConfig: { functionCallingConfig: { mode: FunctionCallingConfigMode.AUTO } },
+        toolConfig: { functionCallingConfig: { mode: route === "status" ? FunctionCallingConfigMode.AUTO : FunctionCallingConfigMode.NONE } },
         temperature: 0.2,
       },
     });
