@@ -88,10 +88,8 @@ export function ReviewForm({ item, schools }: { item: ReviewItem; schools: { id:
             <p className="flex items-center justify-between gap-2 font-medium"><span className="flex items-center gap-2"><ShieldAlert className="size-4" aria-hidden /> Privacy check</span>{item.confidence.privacy != null && <span className="text-xs">AI {Math.round(item.confidence.privacy * 100)}%</span>}</p>
             <ul className="list-inside list-disc">{item.privacyFlags.map((f) => <li key={f}>{PRIVACY_LABELS[f] ?? f}</li>)}</ul>
             {item.fieldEvidence.privacy && <p className="text-xs">Evidence: {item.fieldEvidence.privacy}</p>}
-            <label className="flex min-h-11 items-center gap-2">
-              <input type="checkbox" name="privacy_ok" className="size-4" /> Done: tag removed / photo shows no one
-            </label>
-            <FormError message={e.privacy_ok} />
+            <p className="font-medium">This item can&apos;t be confirmed until the photos are retaken and pass the AI check again (use &quot;Retake photos&quot;), or reject it.</p>
+            <FormError message={e.privacy} />
           </div>
         )}
 
@@ -162,7 +160,7 @@ export function ReviewForm({ item, schools }: { item: ReviewItem; schools: { id:
         <FormError message={state.error} />
 
         <div className="flex gap-2 pt-2">
-          <Button type="submit" className="flex-1" disabled={pending}>{pending ? "Saving…" : "Confirm and add to stock"}</Button>
+          <Button type="submit" className="flex-1" disabled={pending || item.privacyFlags.length > 0}>{pending ? "Saving…" : "Confirm and add to stock"}</Button>
           <Button type="submit" variant="outline" formAction={rejectItem.bind(null, item.id)} disabled={pending}>Reject</Button>
         </div>
       </form>

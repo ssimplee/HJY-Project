@@ -4,6 +4,9 @@ import { CONDITIONS, GENDERS, ITEM_TYPES } from "./domain.ts";
 
 export const GENERAL_ITEM = "general";
 
+export const PRIVACY_BLOCK_MESSAGE =
+  "This photo failed the privacy check. Retake the photos (no people, name tags removed) so the AI can check them again, or reject the item.";
+
 /** Allowed photo types and size for scanning (matches the storage bucket limits). */
 export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
@@ -22,7 +25,6 @@ const ReviewInput = z.object({
   size_label: z.string().trim().min(1, "Enter the size from the label.").max(20),
   condition: z.enum(CONDITIONS, { message: "Choose a condition grade." }),
   defects: z.string().max(300).default(""),
-  privacy_ok: z.string().optional(),
 });
 
 export interface ReviewUpdate {
@@ -40,8 +42,8 @@ export type ReviewResult =
 
 /**
  * Turns the submitted review form into a DB update.
- * Items with privacy flags (name tag / person in photo) can only be confirmed once staff tick that
- * they removed the tag or retook the photo.
+ * Items with privacy flags (name tag / person in photo) can never be confirmed from this form:
+ * staff must retake the photos so the AI can re-check them (a tick box is not proof).
  */
 export function parseReview(
   fields: Record<string, string | undefined>,
@@ -59,8 +61,8 @@ export function parseReview(
   if (fields.condition === "C") {
     errors.condition = "Grade C items can't be given out. Use Reject (textile recycling) instead.";
   }
-  if (opts.privacyFlags.length > 0 && fields.privacy_ok !== "on") {
-    errors.privacy_ok = "Confirm the name tag is removed / the photo shows no one.";
+  if (opts.privacyFlags.length > 0) {
+    errors.privacy = PRIVACY_BLOCK_MESSAGE;
   }
   if (!parsed.success || Object.keys(errors).length) return { ok: false, errors };
 

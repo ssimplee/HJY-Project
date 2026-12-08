@@ -102,6 +102,8 @@
 - [x] `/staff/gaps` (FR-24)
 - [ ] Improve the scan prompt using failure cases from the test photos
 - [x] Edit / remove available stock after confirmation (`/staff/inventory/[id]`): corrections re-check the waitlist, priority holds respected, reserved items protected, 11 DB tests
+- [x] Privacy fix: flagged photos (person / name tag) can't be confirmed with a tick; staff must retake photos and pass the AI re-check, enforced by a DB trigger; flagged photos deleted on retake/reject (7 DB tests)
+- [x] Demo seed fixed: items match each school (Hwa Chong boys only, primary pinafores) + photo placeholder (5 DB tests)
 
 ### B
 - [x] Realtime notification bell (FR-36)

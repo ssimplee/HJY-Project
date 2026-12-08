@@ -21,7 +21,7 @@ export async function confirmItem(id: string, _prev: ReviewState, form: FormData
   if (!item || item.status !== "pending_review") return { error: "This item was already reviewed." };
 
   const fields = Object.fromEntries(
-    ["school", "item_type", "gender", "size_label", "condition", "defects", "privacy_ok"].map((k) => [k, form.get(k)?.toString()]),
+    ["school", "item_type", "gender", "size_label", "condition", "defects"].map((k) => [k, form.get(k)?.toString()]),
   );
   const result = parseReview(fields, { privacyFlags: item.privacy_flags, schoolIds: (schools ?? []).map((s) => s.id) });
   if (!result.ok) return { errors: result.errors };
@@ -45,6 +45,13 @@ export async function confirmItem(id: string, _prev: ReviewState, form: FormData
 export async function rejectItem(id: string): Promise<void> {
   if (!(await getStaffSession())) return;
   const supabase = await createSupabaseServer();
-  await supabase.from("uniform_items").update({ status: "rejected" }).eq("id", id).eq("status", "pending_review");
+  const { data: item } = await supabase.from("uniform_items")
+    .update({ status: "rejected" }).eq("id", id).eq("status", "pending_review")
+    .select("photo_paths, privacy_flags").maybeSingle();
+  // Never keep a photo of a child or a child's name (FR-14).
+  if (item && item.privacy_flags.length > 0) {
+    await supabase.storage.from("uniform-photos").remove(item.photo_paths);
+    await supabase.from("uniform_items").update({ photo_paths: [] }).eq("id", id);
+  }
   redirect("/staff/scan?done=rejected");
 }

@@ -4,6 +4,8 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/primitives";
 import { GENERAL_ITEM } from "@/lib/review";
 import { ReviewForm, type ReviewItem } from "./review-form";
+import { RetakeForm } from "./retake-form";
+import { ItemPhotos } from "@/components/item-photos";
 import { getBagSchoolId } from "@/lib/staff-bag";
 
 const AI_NOTICE: Record<string, string> = {
@@ -13,9 +15,9 @@ const AI_NOTICE: Record<string, string> = {
 
 export default async function ReviewPage({ params, searchParams }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ ai?: string }>;
+  searchParams: Promise<{ ai?: string; retaken?: string }>;
 }) {
-  const [{ id }, { ai }] = await Promise.all([params, searchParams]);
+  const [{ id }, { ai, retaken }] = await Promise.all([params, searchParams]);
   const supabase = await createSupabaseServer();
 
   const [{ data: item }, { data: schools }] = await Promise.all([
@@ -71,20 +73,26 @@ export default async function ReviewPage({ params, searchParams }: {
         <Link href="/staff/scan" className="text-sm text-primary hover:underline">Back to scanning</Link>
       </header>
 
+      {retaken && (
+        <p role="status" className={reviewItem.privacyFlags.length ? "rounded-lg bg-red-50 px-4 py-2 text-sm text-red-900" : "rounded-lg bg-emerald-50 px-4 py-2 text-sm text-emerald-900"}>
+          {reviewItem.privacyFlags.length ? "The new photos still failed the privacy check. Retake again or reject the item." : "New photos passed the privacy check. Old photos were deleted."}
+        </p>
+      )}
       {ai && AI_NOTICE[ai] && (
         <p role="status" className="rounded-lg bg-amber-50 px-4 py-2 text-sm text-amber-900">{AI_NOTICE[ai]}</p>
       )}
 
       <div className="grid gap-6 md:grid-cols-[1fr_1.2fr]">
         <Card className="space-y-3">
-          {(signed ?? []).map((s, i) => s.signedUrl && (
-            // Photos come from a private bucket via short-lived signed URLs.
-            <img key={s.path ?? i} src={s.signedUrl} alt={i === 0 ? "Whole item" : "Size label"} className="w-full rounded-lg object-contain" />
-          ))}
+          {/* Photos come from a private bucket via short-lived signed URLs. */}
+          <ItemPhotos photos={signed ?? []} />
         </Card>
 
         {item.status === "pending_review" ? (
-          <ReviewForm item={reviewItem} schools={schools ?? []} />
+          <div className="space-y-4">
+            {reviewItem.privacyFlags.length > 0 && <RetakeForm itemId={item.id} />}
+            <ReviewForm item={reviewItem} schools={schools ?? []} />
+          </div>
         ) : (
           <Card><p className="text-sm">This item has already been reviewed ({item.status}).</p></Card>
         )}

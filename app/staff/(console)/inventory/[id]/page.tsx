@@ -4,6 +4,7 @@ import { createSupabaseServer } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/primitives";
 import { GENERAL_ITEM } from "@/lib/review";
 import { EditForm } from "./edit-form";
+import { ItemPhotos } from "@/components/item-photos";
 
 export default async function EditStockItemPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -25,9 +26,7 @@ export default async function EditStockItemPage({ params }: { params: Promise<{ 
       </header>
       <div className="grid gap-6 md:grid-cols-[1fr_1.2fr]">
         <Card className="space-y-3">
-          {(signed ?? []).map((s, i) => s.signedUrl && (
-            <img key={s.path ?? i} src={s.signedUrl} alt={i === 0 ? "Whole item" : "Size label"} className="w-full rounded-lg object-contain" />
-          ))}
+          <ItemPhotos photos={signed ?? []} />
         </Card>
         {item.status === "available" ? (
           <EditForm

@@ -41,9 +41,12 @@ test("grade C cannot be confirmed into stock (FR-15)", () => {
   if (!r.ok) assert.match(r.errors.condition, /Reject/);
 });
 
-test("privacy-flagged items need the 'tag removed' tick (FR-14)", () => {
-  assert.equal(parseReview(valid, { privacyFlags: ["name_tag"], schoolIds }).ok, false);
-  assert.equal(parseReview({ ...valid, privacy_ok: "on" }, { privacyFlags: ["name_tag"], schoolIds }).ok, true);
+test("privacy-flagged items can never be confirmed from the form, even with a tick (FR-14)", () => {
+  for (const flags of [["name_tag"], ["person_in_photo"], ["name_tag", "person_in_photo"]]) {
+    const r = parseReview({ ...valid, privacy_ok: "on" }, { privacyFlags: flags, schoolIds });
+    assert.equal(r.ok, false, flags.join());
+    if (!r.ok) assert.match(r.errors.privacy, /Retake the photos/);
+  }
 });
 
 test("photo checks: required, type, size", () => {

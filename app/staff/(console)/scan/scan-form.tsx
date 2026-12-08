@@ -9,7 +9,7 @@ import { scanDonation, type ScanState } from "./actions";
 const MAX_SIDE = 1280;
 
 /** Shrinks a photo to <= 1280px (JPEG) in the browser: faster upload and cheaper AI call. */
-async function resizePhoto(file: File): Promise<File> {
+export async function resizePhoto(file: File): Promise<File> {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
@@ -21,7 +21,7 @@ async function resizePhoto(file: File): Promise<File> {
   return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
 }
 
-function PhotoPicker({ name, label, hint, icon: Icon, required, file, onPick }: {
+export function PhotoPicker({ name, label, hint, icon: Icon, required, file, onPick }: {
   name: string; label: string; hint: string; icon: typeof Camera; required?: boolean;
   file: File | null; onPick: (f: File | null) => void;
 }) {

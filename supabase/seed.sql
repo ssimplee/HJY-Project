@@ -30,6 +30,8 @@ insert into public.hubs (name, address, opening_hours, contact) values
 
 -- Twenty-eight days of anonymous donation history. Besides making the wait-time
 -- estimate meaningful, these rows give the request form a small demo inventory.
+-- Items match each school: shirts/shorts are boys', blouses/skirts girls', primary girls wear
+-- pinafores, and Hwa Chong Institution (boys' school) only gets boys' items.
 with demo as (
   select n,
          (array_agg(s.id order by s.name))[1 + (n % count(*)::int)] as school_id
@@ -38,28 +40,38 @@ with demo as (
    group by n
 ), first_hub as (
   select id from public.hubs order by id limit 1
+), typed as (
+  select d.n, d.school_id, s.level, s.name = 'Hwa Chong Institution' as boys_only,
+         (array['shirt','blouse','shorts','skirt','pe_top','shoes','socks'])[1 + d.n % 7] as base_type
+    from demo d join public.schools s on s.id = d.school_id
+), fitted as (
+  select n, school_id,
+         case when base_type = 'blouse' and boys_only then 'shirt'
+              when base_type = 'skirt' and boys_only then 'shorts'
+              when base_type = 'skirt' and level = 'primary' then 'pinafore'
+              else base_type end as item_type,
+         case when base_type in ('shoes', 'socks') then 'unisex'
+              when base_type in ('shirt', 'shorts') or boys_only then 'boy'
+              when base_type in ('blouse', 'skirt') then 'girl'
+              when n % 2 = 0 then 'boy' else 'girl' end as gender
+    from typed
 )
 insert into public.uniform_items (
   hub_id, school_id, item_type, gender, size_label, size_rank, condition,
   photo_paths, status, confirmed_at
 )
 select h.id,
-       case when d.n % 7 in (5, 6) then null else d.school_id end,
-       (case d.n % 7
-          when 0 then 'shirt' when 1 then 'blouse' when 2 then 'shorts'
-          when 3 then 'skirt' when 4 then 'pe_top' when 5 then 'shoes'
-          else 'socks'
-        end)::public.item_type,
-       (case when d.n % 7 in (5, 6) then 'unisex'
-             when d.n % 2 = 0 then 'boy' else 'girl' end)::public.gender_fit,
-       case when d.n % 7 = 5 then (4 + d.n % 5)::text
-            when d.n % 7 = 6 then 'One size'
-            else (array['S','M','L','XL'])[1 + (d.n % 4)] end,
-       case when d.n % 7 = 5 then 4 + d.n % 5
-            when d.n % 7 = 6 then 0
-            else 3 + d.n % 4 end,
-       case when d.n % 4 = 0 then 'B' else 'A' end::public.condition_grade,
-       array['demo/history-' || d.n || '.jpg'],
+       case when f.item_type in ('shoes', 'socks') then null else f.school_id end,
+       f.item_type::public.item_type,
+       f.gender::public.gender_fit,
+       case when f.n % 7 = 5 then (4 + f.n % 5)::text
+            when f.n % 7 = 6 then 'One size'
+            else (array['S','M','L','XL'])[1 + (f.n % 4)] end,
+       case when f.n % 7 = 5 then 4 + f.n % 5
+            when f.n % 7 = 6 then 0
+            else 3 + f.n % 4 end,
+       case when f.n % 4 = 0 then 'B' else 'A' end::public.condition_grade,
+       array['demo/history-' || f.n || '.jpg'],
        'available'::public.item_status,
-       now() - make_interval(days => d.n)
-  from demo d cross join first_hub h;
+       now() - make_interval(days => f.n)
+  from fitted f cross join first_hub h;
