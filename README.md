@@ -57,7 +57,7 @@ npm run dev         # http://localhost:3000
 | `npm run db:start` / `db:stop` | Start / stop local Supabase |
 | `npm run db:reset` | Rebuild the local DB from migrations + seed, then seed users |
 | `npm run seed:users` | (Re)create `staff@hub.demo` |
-| `npm run demo:reset` | Restore the demo scenario (waitlisted general family for the "priority family first" moment) |
+| `npm run demo:reset` | Restore the demo scenario (waitlisted general family for the "priority family first" moment). Local only; for the cloud demo project run (PowerShell) `$env:ALLOW_REMOTE_DEMO_RESET="true"; node --env-file=.env.cloud scripts/demo-reset.ts` |
 | `npm run seed:users:cloud` | Create the staff account in the **cloud** project (reads `.env.cloud`) |
 | `npm run scan:test` | Try Gemini on photos in `scripts/photos/<item>/1.jpg, 2.jpg` (see the script header) |
 
