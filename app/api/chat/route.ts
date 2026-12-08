@@ -28,12 +28,14 @@ export async function POST(request: Request) {
       config: {
         systemInstruction: CHAT_SYSTEM_PROMPT,
         tools: [{ functionDeclarations: [...CHAT_FUNCTIONS] }],
-        toolConfig: { functionCallingConfig: { mode: route === "status" ? FunctionCallingConfigMode.ANY : FunctionCallingConfigMode.AUTO } },
+        // AUTO lets Gemini call a tool first, then write a normal reply after it receives the result.
+        // ANY would force another function call on that second turn and leave us with no reply text.
+        toolConfig: { functionCallingConfig: { mode: FunctionCallingConfigMode.AUTO } },
         temperature: 0.2,
       },
     });
     let response = await chat.sendMessage({ message: latest.content });
-    if (response.functionCalls?.length) {
+    for (let round = 0; response.functionCalls?.length && round < 4; round += 1) {
       const supabase = await createSupabaseServer();
       const parts: Part[] = await Promise.all(response.functionCalls.map(async (call) => ({
         functionResponse: { id: call.id, name: call.name, response: { output: await runChatTool(supabase, call.name ?? "", call.args ?? {}) } },
