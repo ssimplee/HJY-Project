@@ -110,12 +110,12 @@
 - [x] Polish pass: "Proof of concept" badges, mobile, 200% zoom
 
 ### C
-- [ ] `/api/chat`: Gemini function calling, 4 read-only functions under the user's session (FR-61–64)
-- [ ] Test the chatbot with 15 tricky questions: other families' data, "move me up", off-topic, Chinese/Malay
-- [ ] Expiry + "Run expiry now" / "Release holds now" demo buttons (FR-43, 44)
-- [ ] Impact counter strip on `/staff` (FR-50)
-- [ ] **Demo reset script** (restores the waitlisted general request for the fairness moment)
-- [ ] Pitch deck v1
+- [x] `/api/chat`: Gemini function calling, 4 read-only functions under the user's session (FR-61–64)
+- [x] Test the chatbot with 15 tricky questions: other families' data, "move me up", off-topic, Chinese/Malay
+- [x] Expiry + "Run expiry now" / "Release holds now" demo buttons (FR-43, 44)
+- [x] Impact counter strip on `/staff` (FR-50)
+- [x] **Demo reset script** (restores the waitlisted general request for the fairness moment)
+- [x] Pitch deck v1
 
 **End of Day 4 check:** feature freeze. The demo script (design-specs §10) runs start to finish 3 times without problems.
 
