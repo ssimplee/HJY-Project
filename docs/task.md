@@ -98,8 +98,8 @@
 ## Day 4: Handover, chatbot, polish
 
 ### A
-- [ ] `/staff/handover`: collection code → name → check ID → collected. Delivery list → dispatched → delivered, address cleared (FR-22, 23)
-- [ ] `/staff/gaps` (FR-24)
+- [x] `/staff/handover`: collection code → name → check ID → collected. Delivery list → dispatched → delivered, address cleared (FR-22, 23)
+- [x] `/staff/gaps` (FR-24)
 - [ ] Improve the scan prompt using failure cases from the test photos
 
 ### B
