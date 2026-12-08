@@ -8,7 +8,7 @@ import type { Need } from "@/lib/presets";
 
 type Reserved = {
   status: string; reason: string; pickup_by: string | null;
-  uniform_items: { item_type: ItemType; school_id: string | null; size_rank: number | null; size_label: string | null } | null;
+  item_type: ItemType; school_id: string | null; size_rank: number | null; size_label: string | null;
 };
 type Estimate = { item_type: ItemType; size_rank: number; qty_needed: number; queue_ahead: number; inflow_per_week: number; estimate: string; reason: string; confidence: string };
 
@@ -18,12 +18,15 @@ export default async function RequestDetail({ params, searchParams }: { params: 
   const [{ id }, { created }] = await Promise.all([params, searchParams]);
   const supabase = await createSupabaseServer();
   const { data: request } = await supabase.from("requests")
-    .select("id, needs, status, fulfilment, collection_code, created_at, children(nickname), reservations(status, reason, pickup_by, uniform_items(item_type, school_id, size_rank, size_label))")
+    .select("id, needs, status, fulfilment, collection_code, created_at, children(nickname)")
     .eq("id", id).maybeSingle();
   if (!request) notFound();
-  const { data: estimateData } = await supabase.rpc("wait_estimate", { p_request: id });
+  const [{ data: estimateData }, { data: progressData, error: progressError }] = await Promise.all([
+    supabase.rpc("wait_estimate", { p_request: id }),
+    supabase.rpc("request_item_progress", { p_request: id }),
+  ]);
   const estimates = (estimateData ?? []) as Estimate[];
-  const reservations = (request.reservations ?? []) as unknown as Reserved[];
+  const reservations = (progressData ?? []) as Reserved[];
   const needs = request.needs as Need[];
 
   return (
@@ -34,8 +37,8 @@ export default async function RequestDetail({ params, searchParams }: { params: 
       {request.fulfilment === "collect" && request.collection_code && <Card className="space-y-1 bg-blue-50"><p className="text-xs font-medium uppercase tracking-wide text-blue-800">Collection code</p><p className="text-2xl font-bold tracking-wider text-blue-950">{request.collection_code}</p><p className="text-xs text-blue-800">Show this code when your items are ready.</p></Card>}
       {request.fulfilment === "deliver" && <Card className="flex items-center justify-between"><div><p className="font-medium">Subsidised delivery</p><p className="text-sm text-muted-foreground">Status updates appear below.</p></div><PocBadge /></Card>}
 
-      <section className="space-y-3"><h2 className="font-semibold">Items</h2>{needs.map((need) => {
-        const matches = reservations.filter((r) => r.uniform_items?.item_type === need.item_type && r.uniform_items.school_id === need.school_id);
+      <section className="space-y-3"><h2 className="font-semibold">Items</h2>{progressError ? <Card><p role="alert" className="text-sm text-red-800">Item progress could not be loaded. Refresh the page or try again shortly.</p></Card> : needs.map((need) => {
+        const matches = reservations.filter((r) => r.item_type === need.item_type && r.school_id === need.school_id);
         const ready = matches.filter((r) => ["ready", "dispatched", "delivered", "collected"].includes(r.status));
         const reserved = matches.filter((r) => r.status === "reserved");
         const waiting = Math.max(0, need.qty - matches.filter((r) => !["expired", "cancelled"].includes(r.status)).length);
