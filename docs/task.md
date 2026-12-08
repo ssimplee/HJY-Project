@@ -101,6 +101,7 @@
 - [x] `/staff/handover`: collection code → name → check ID → collected. Delivery list → dispatched → delivered, address cleared (FR-22, 23)
 - [x] `/staff/gaps` (FR-24)
 - [ ] Improve the scan prompt using failure cases from the test photos
+- [x] Edit / remove available stock after confirmation (`/staff/inventory/[id]`): corrections re-check the waitlist, priority holds respected, reserved items protected, 11 DB tests
 
 ### B
 - [x] Realtime notification bell (FR-36)
