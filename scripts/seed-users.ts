@@ -18,7 +18,11 @@ const { data: list, error: listError } = await admin.auth.admin.listUsers();
 if (listError) throw listError;
 
 let staffId = list.users.find((u) => u.email === STAFF_EMAIL)?.id;
-if (!staffId) {
+if (staffId) {
+  // Keep the password in sync with DEMO_USER_PASSWORD (e.g. after choosing a stronger one for the cloud).
+  const { error } = await admin.auth.admin.updateUserById(staffId, { password });
+  if (error) throw error;
+} else {
   const { data, error } = await admin.auth.admin.createUser({
     email: STAFF_EMAIL,
     password,
