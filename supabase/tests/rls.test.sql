@@ -55,7 +55,9 @@ select throws_ok($$ insert into public.children (family_id, nickname, school_id,
                  '42501', null, 'family cannot add a child to another family');
 
 select is((select count(*)::int from public.uniform_items), 0, 'family cannot read uniform_items directly');
-select is((select count(*)::int from public.catalogue), 1, 'catalogue shows only available items');
+select is((select count(*)::int from public.catalogue where id in
+          ('a0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000002')), 1,
+          'catalogue shows only available fixture items');
 select is((select count(*)::int from public.family_directory), 0, 'family directory is empty for families');
 
 select throws_ok($$ insert into public.requests (child_id, needs, priority_tier)
@@ -73,7 +75,9 @@ update public.uniform_items set status = 'available' where id = 'a0000000-0000-0
 
 -- ---------- as staff ----------
 select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', true);
-select is((select count(*)::int from public.uniform_items), 2, 'staff sees all items');
+select is((select count(*)::int from public.uniform_items where id in
+          ('a0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000002')), 2,
+          'staff sees all fixture items');
 select ok((select count(*) from public.family_directory) >= 3, 'staff sees family directory');
 select lives_ok($$ insert into storage.objects (bucket_id, name) values ('uniform-photos', 'scan1.jpg') $$,
                 'staff can upload uniform photos');

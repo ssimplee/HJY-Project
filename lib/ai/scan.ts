@@ -67,9 +67,11 @@ export async function scanUniform(opts: {
   });
 
   // Fallback rule (NFR-04): give up after the timeout so staff can fill in manually.
+  // Image requests can take longer than a small text request on venue Wi-Fi, so leave
+  // enough time for Gemini to finish before falling back to manual entry.
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error("AI timed out")), opts.timeoutMs ?? 10_000);
+    timer = setTimeout(() => reject(new Error("AI timed out")), opts.timeoutMs ?? 45_000);
   });
   const response = await Promise.race([call, timeout]).finally(() => clearTimeout(timer));
 

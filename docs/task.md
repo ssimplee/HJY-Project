@@ -76,20 +76,20 @@
 ## Day 3: Connect the full flow
 
 ### A
-- [ ] `/staff/inventory`: filters + Realtime + Export to Excel (FR-20, 21)
-- [ ] `/staff/packing`: reserved items → mark ready (§7.4)
+- [x] `/staff/inventory`: filters + Realtime + Export to Excel (FR-20, 21)
+- [x] `/staff/packing`: reserved items → mark ready (§7.4)
 
 ### B
-- [ ] `/request` form: full set / choose items, sizes pre-filled from height, size-up toggle, collect/deliver, caps (FR-31–35)
-- [ ] Hook `createRequest()` (lib/requests.ts) up to the form
-- [ ] `/requests/[id]`: status per item with reason, collection code, delivery status (FR-34–36)
+- [x] `/request` form: full set / choose items, sizes pre-filled from height, size-up toggle, collect/deliver, caps (FR-31–35)
+- [x] Hook `createRequest()` (lib/requests.ts) up to the form
+- [x] `/requests/[id]`: status per item with reason, collection code, delivery status (FR-34–36)
 
 ### C
 - [x] Scarce check + 48h priority hold in `confirm_item` *(done early on Day 2)*
-- [ ] `release_holds()` + cron (§7.3)
+- [x] `release_holds()` + cron (§7.3)
 - [x] Notification for "reserved from waitlist" *(done early on Day 2)*
-- [ ] Notifications for: ready, about to expire (FR-36)
-- [ ] `wait_estimate()` + 28 days of seeded item history (§7A.3)
+- [x] Notifications for: ready, about to expire (FR-36)
+- [x] `wait_estimate()` + 28 days of seeded item history (§7A.3)
 
 **End of Day 3 check (the full flow works):** scan → confirm → request → reserved/waitlisted → packed → ready, with a notification.
 

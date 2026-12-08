@@ -42,7 +42,7 @@ Companion to `requirements.md` (FR/NFR IDs are referenced below). Draft v0.2.
 | DB / Auth / Storage | Supabase | RLS, Realtime, `pg_cron` for expiry and hold release |
 | AI | Gemini (default `gemini-3.5-flash-lite`; set `GEMINI_MODEL` to change; Google retires old models, so check AI Studio if you get a 404) via `@google/genai` | `responseSchema` for the scan, function calling for the chatbot |
 | Validation | Zod | |
-| Excel export | SheetJS (`xlsx`) | Exports the current table view on the client |
+| Excel export | `write-excel-file` | Exports the current table view as `.xlsx` on the client |
 | Hosting | Vercel + Supabase cloud | Free tiers |
 
 ## 3. Authentication (mocked, FR-01–06)
