@@ -17,6 +17,7 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset && npm run seed:users",
     "seed:users": "node --env-file=.env.local scripts/seed-users.ts",
+    "demo:reset": "node --env-file=.env.local scripts/demo-reset.ts",
     "scan:test": "node --env-file=.env.local scripts/scan-test.ts",
     "test:db:plain": "bash tests/db/run.sh",
     "seed:users:cloud": "node --env-file=.env.cloud scripts/seed-users.ts"
