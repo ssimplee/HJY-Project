@@ -120,7 +120,7 @@ Vercel builds **`main`** as the live site; every other branch gets a preview lin
    ```bash
    npx supabase login
    npx supabase link --project-ref <your-project-ref>
-   npx supabase db push --include-seed
+   npx supabase db push --remote --include-seed   # --remote: the CLI targets your LOCAL database by default
    ```
 3. Create `.env.cloud` (git-ignored) with the cloud URL + keys, a **strong** `DEMO_USER_PASSWORD`, then `npm run seed:users:cloud`.
 4. Vercel → Add New → Project → import the repo; add every variable from `.env.cloud` (plus `GEMINI_API_KEY`, `GEMINI_MODEL`, `DEMO_MODE=true`) under Environment Variables; deploy.
@@ -128,7 +128,7 @@ Vercel builds **`main`** as the live site; every other branch gets a preview lin
 
 **Every update after that**
 - Code: merge into `main` → Vercel redeploys automatically.
-- Database: if the merge added files in `supabase/migrations/`, run `npx supabase db push` (Vercel never touches the database).
+- Database: if the merge added files in `supabase/migrations/`, run `npx supabase db push --remote` (Vercel never touches the database).
 - Changed a Vercel environment variable? Redeploy (Deployments → ⋯ → Redeploy).
 
 ## 6. Troubleshooting
