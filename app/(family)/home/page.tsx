@@ -58,6 +58,7 @@ export default async function FamilyHome({ searchParams }: { searchParams: Promi
         <Link href="/children/new" className={buttonVariants({ variant: "outline", className: "w-full" })}>
           <Plus className="size-4" aria-hidden /> Add a child
         </Link>
+        <Link href="/catalogue" className={buttonVariants({ variant: "outline", className: "w-full" })}>Browse available catalogue</Link>
       </section>
     </div>
   );

@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { supabasePublicConfig } from "@/lib/supabase/env.ts";
 
-const FAMILY_PREFIXES = ["/home", "/children", "/request", "/requests", "/help", "/verify"];
+const FAMILY_PREFIXES = ["/home", "/children", "/request", "/requests", "/catalogue", "/faq", "/help", "/verify"];
 
 // Refreshes the Supabase session cookie and bounces signed-out users to the right login.
 // Role checks (family vs staff) happen in the layouts, which can read the profile.
