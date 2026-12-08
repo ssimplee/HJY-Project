@@ -5,15 +5,13 @@ import Link from "next/link";
 import { Bot, Send, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, Input } from "@/components/ui/primitives";
+import { useChatSession } from "@/components/chat-session-provider";
 
-type ChatMessage = { role: "user" | "assistant"; content: string; source?: string };
 const suggestions = ["How long do I still need to wait?", "Is anything ready?", "When must I collect?", "Why haven't I got my items?"];
-const welcome: ChatMessage = { role: "assistant", content: "Hi! I can check your own requests, wait estimates and pickups. I can't change the queue or priority." };
 
 export function ChatPanel() {
-  const [messages, setMessages] = useState<ChatMessage[]>([welcome]);
+  const { messages, setMessages, pending, setPending } = useChatSession();
   const [input, setInput] = useState("");
-  const [pending, setPending] = useState(false);
 
   const send = async (text: string) => {
     const value = text.trim();
