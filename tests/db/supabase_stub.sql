@@ -33,7 +33,5 @@ create table storage.objects (
 alter table storage.objects enable row level security;
 grant all on storage.objects, storage.buckets to authenticated, service_role;
 
--- Supabase's default privileges: API roles get table access, RLS does the filtering.
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+-- Like newer Supabase CLOUD projects: NO automatic table access for the API roles.
+-- Our migrations must grant it explicitly (see *_api_role_grants.sql), and these tests prove they do.

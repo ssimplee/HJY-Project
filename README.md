@@ -136,6 +136,7 @@ Vercel builds **`main`** as the live site; every other branch gets a preview lin
 - **`db:start` fails:** Docker Desktop must be running. On Windows check WSL 2 is enabled.
 - **"Supabase isn't set up yet" / "Is Supabase running?":** the app runs without a database (landing + login screens work). Start Supabase (`npm run db:start`) and copy the keys from `npx supabase status` into `.env.local`, then restart `npm run dev`.
 - **"An Application Control policy has blocked this file" (Windows):** Smart App Control is blocking Next.js's compiler. Turn it off in Windows Security → App & browser control → Smart App Control, or develop inside WSL.
+- **"permission denied for table …" on the cloud project:** newer Supabase cloud projects don't grant table access by default. Migration `*_api_role_grants.sql` does it; make sure you ran `npx supabase db push --remote`. New tables in later migrations get access automatically.
 - **Gemini 404 "model … is no longer available":** Google retired that model. Set `GEMINI_MODEL` in `.env.local` to the one the error suggests (default is `gemini-3.5-flash-lite`).
 - **`npm warn install-scripts` / `supabase` command not found:** newer npm blocks package install scripts until approved. Run `npm install-scripts approve supabase` (the Supabase CLI downloads its program in that script), then `npm install` again.
 - **"running scripts is disabled" when typing `npm` (PowerShell):** run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
