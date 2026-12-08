@@ -19,10 +19,16 @@ export interface ReviewItem {
   condition: string;
   defects: string;
   privacyFlags: string[];
-  confidence: { school: number | null; item_type: number | null; size_label: number | null };
+  confidence: {
+    school: number | null; item_type: number | null; gender: number | null;
+    size_label: number | null; condition: number | null; privacy: number | null;
+  };
   notes: string;
   evidence: string | null;
   candidates: string[];
+  fieldEvidence: { school: string; item_type: string; size: string; condition: string; privacy: string };
+  visibleLabelText: string | null;
+  reviewFlags: string[];
   bagSchoolId: string | null;
 }
 
@@ -79,8 +85,9 @@ export function ReviewForm({ item, schools }: { item: ReviewItem; schools: { id:
       <form action={formAction} className="space-y-2">
         {item.privacyFlags.length > 0 && (
           <div className="space-y-2 rounded-lg bg-red-50 p-3 text-sm text-red-900" role="alert">
-            <p className="flex items-center gap-2 font-medium"><ShieldAlert className="size-4" aria-hidden /> Privacy check</p>
+            <p className="flex items-center justify-between gap-2 font-medium"><span className="flex items-center gap-2"><ShieldAlert className="size-4" aria-hidden /> Privacy check</span>{item.confidence.privacy != null && <span className="text-xs">AI {Math.round(item.confidence.privacy * 100)}%</span>}</p>
             <ul className="list-inside list-disc">{item.privacyFlags.map((f) => <li key={f}>{PRIVACY_LABELS[f] ?? f}</li>)}</ul>
+            {item.fieldEvidence.privacy && <p className="text-xs">Evidence: {item.fieldEvidence.privacy}</p>}
             <label className="flex min-h-11 items-center gap-2">
               <input type="checkbox" name="privacy_ok" className="size-4" /> Done: tag removed / photo shows no one
             </label>
@@ -90,6 +97,7 @@ export function ReviewForm({ item, schools }: { item: ReviewItem; schools: { id:
 
         <Field id="school" label="School" confidence={item.confidence.school} error={e.school}>
           {item.evidence && <p className="text-xs text-muted-foreground">{EVIDENCE_LABELS[item.evidence] ?? ""}</p>}
+          {item.fieldEvidence.school && <p className="text-xs text-muted-foreground">Evidence: {item.fieldEvidence.school}</p>}
           <select id="school" name="school" value={school} onChange={(ev) => setSchool(ev.target.value)} className={selectClass}>
             <option value="">Choose…</option>
             {schools.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -109,12 +117,13 @@ export function ReviewForm({ item, schools }: { item: ReviewItem; schools: { id:
 
         <div className="grid grid-cols-2 gap-2">
           <Field id="item_type" label="Item" confidence={item.confidence.item_type} error={e.item_type}>
+            {item.fieldEvidence.item_type && <p className="text-xs text-muted-foreground">Evidence: {item.fieldEvidence.item_type}</p>}
             <select id="item_type" name="item_type" defaultValue={item.item_type} className={selectClass}>
               <option value="">Choose…</option>
               {ITEM_TYPES.map((t) => <option key={t} value={t}>{ITEM_LABELS[t]}</option>)}
             </select>
           </Field>
-          <Field id="gender" label="For" error={e.gender}>
+          <Field id="gender" label="For" confidence={item.confidence.gender} error={e.gender}>
             <select id="gender" name="gender" defaultValue={item.gender} className={selectClass}>
               <option value="">Choose…</option>
               {GENDERS.map((g) => <option key={g} value={g}>{g[0].toUpperCase() + g.slice(1)}</option>)}
@@ -124,9 +133,11 @@ export function ReviewForm({ item, schools }: { item: ReviewItem; schools: { id:
 
         <div className="grid grid-cols-2 gap-2">
           <Field id="size_label" label="Size (as on label)" confidence={item.confidence.size_label} error={e.size_label}>
+            {item.fieldEvidence.size && <p className="text-xs text-muted-foreground">Evidence: {item.fieldEvidence.size}</p>}
             <Input id="size_label" name="size_label" defaultValue={item.size_label} placeholder="e.g. M, 30, 13" />
           </Field>
-          <Field id="condition" label="Condition" error={e.condition}>
+          <Field id="condition" label="Condition" confidence={item.confidence.condition} error={e.condition}>
+            {item.fieldEvidence.condition && <p className="text-xs text-muted-foreground">Evidence: {item.fieldEvidence.condition}</p>}
             <select id="condition" name="condition" defaultValue={item.condition} className={selectClass}>
               <option value="">Choose…</option>
               {CONDITIONS.map((c) => <option key={c} value={c}>{CONDITION_LABELS[c]}</option>)}
@@ -138,6 +149,15 @@ export function ReviewForm({ item, schools }: { item: ReviewItem; schools: { id:
           <Input id="defects" name="defects" defaultValue={item.defects} placeholder="e.g. small stain on left cuff" />
         </Field>
 
+        {(item.visibleLabelText || item.reviewFlags.length > 0) && (
+          <details className="rounded-lg bg-muted px-3 py-2 text-xs">
+            <summary className="cursor-pointer font-medium">AI scan evidence</summary>
+            <div className="mt-2 space-y-1 text-muted-foreground">
+              {item.visibleLabelText && <p><strong>Visible label text:</strong> {item.visibleLabelText}</p>}
+              {item.reviewFlags.length > 0 && <p><strong>Check:</strong> {item.reviewFlags.map((flag) => flag.replaceAll("_", " ")).join(", ")}</p>}
+            </div>
+          </details>
+        )}
         {item.notes && <p className="px-2 text-xs text-muted-foreground">AI note: {item.notes}</p>}
         <FormError message={state.error} />
 

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  LOW_CONFIDENCE, buildScanPrompt, lowConfidenceFields, overallConfidence, sanitiseSchoolId,
+  LOW_CONFIDENCE, buildScanPrompt, enforceReviewFlags, lowConfidenceFields, overallConfidence, sanitiseSchoolId,
 } from "../../lib/ai/scan-prompt.ts";
 import type { School } from "../../lib/domain.ts";
 
@@ -19,6 +19,11 @@ test("prompt lists every school id with its notes", () => {
   assert.match(prompt, /personal name as a privacy flag, not as evidence of the school/);
   assert.match(prompt, /appear to show different items/);
   assert.match(prompt, /even a hand or reflection/);
+  assert.match(prompt, /better to return null with low confidence than a plausible guess/);
+  assert.match(prompt, /Replace any personal name with \[NAME\]/);
+  assert.match(prompt, /field_evidence/);
+  assert.match(prompt, /visible_label_text/);
+  assert.match(prompt, /Calibration examples/);
 });
 
 test("prompt still works with no schools configured", () => {
@@ -26,15 +31,24 @@ test("prompt still works with no schools configured", () => {
 });
 
 test("overall confidence is the weakest field", () => {
-  assert.equal(overallConfidence({ school_confidence: 0.9, item_type_confidence: 0.95, size_confidence: 0.4 }), 0.4);
+  assert.equal(overallConfidence({
+    school_confidence: 0.9, item_type_confidence: 0.95, gender_confidence: 0.8,
+    size_confidence: 0.4, condition_confidence: 0.75, privacy_confidence: 0.9,
+  }), 0.4);
 });
 
 test("fields below the threshold are flagged for staff", () => {
   assert.deepEqual(
-    lowConfidenceFields({ school_confidence: 0.5, item_type_confidence: LOW_CONFIDENCE, size_confidence: 0.69 }),
-    ["school", "size"],
+    lowConfidenceFields({
+      school_confidence: 0.5, item_type_confidence: LOW_CONFIDENCE, gender_confidence: 0.6,
+      size_confidence: 0.69, condition_confidence: 0.9, privacy_confidence: 0.65,
+    }),
+    ["school", "gender", "size", "privacy"],
   );
-  assert.deepEqual(lowConfidenceFields({ school_confidence: 1, item_type_confidence: 1, size_confidence: 1 }), []);
+  assert.deepEqual(lowConfidenceFields({
+    school_confidence: 1, item_type_confidence: 1, gender_confidence: 1,
+    size_confidence: 1, condition_confidence: 1, privacy_confidence: 1,
+  }), []);
 });
 
 test("unknown or made-up school ids become null", () => {
@@ -63,4 +77,21 @@ test("candidates: only known ids, no duplicates, max 3", () => {
   assert.deepEqual(sanitiseCandidates(["s-2", "x", "s-2", "s-1"], schools), ["s-2", "s-1"]);
   const many = [1, 2, 3, 4].map((n) => ({ id: `k${n}` }));
   assert.equal(sanitiseCandidates(["k1", "k2", "k3", "k4"], many).length, 3);
+});
+
+test("mandatory review flags are added even if the model omits them", () => {
+  assert.deepEqual(enforceReviewFlags({
+    school_confidence: 0.6,
+    item_type: "shirt",
+    item_type_confidence: 0.9,
+    gender: "boy",
+    gender_confidence: 0.9,
+    size_label: "M",
+    size_confidence: 0.9,
+    condition: "A",
+    condition_confidence: 0.5,
+    privacy_flags: ["name_tag"],
+    privacy_confidence: 0.9,
+    review_flags: [],
+  }), ["school_unproven", "privacy_detected", "condition_uncertain"]);
 });

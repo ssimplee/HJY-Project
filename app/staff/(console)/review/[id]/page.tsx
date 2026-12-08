@@ -30,6 +30,10 @@ export default async function ReviewPage({ params, searchParams }: {
   const { data: signed } = await supabase.storage.from("uniform-photos").createSignedUrls(item.photo_paths, 600);
   const raw = (item.ai_raw ?? {}) as Record<string, unknown>;
   const conf = (k: string) => (typeof raw[k] === "number" ? (raw[k] as number) : null);
+  const fieldEvidence = raw.field_evidence && typeof raw.field_evidence === "object"
+    ? raw.field_evidence as Record<string, unknown>
+    : {};
+  const evidenceText = (key: string) => typeof fieldEvidence[key] === "string" ? fieldEvidence[key] as string : "";
 
   const reviewItem: ReviewItem = {
     id: item.id,
@@ -43,11 +47,20 @@ export default async function ReviewPage({ params, searchParams }: {
     confidence: {
       school: conf("school_confidence"),
       item_type: conf("item_type_confidence"),
+      gender: conf("gender_confidence"),
       size_label: conf("size_confidence"),
+      condition: conf("condition_confidence"),
+      privacy: conf("privacy_confidence"),
     },
     notes: typeof raw.notes === "string" ? raw.notes : "",
     evidence: typeof raw.school_evidence === "string" ? raw.school_evidence : null,
     candidates: Array.isArray(raw.school_candidates) ? (raw.school_candidates as string[]) : [],
+    fieldEvidence: {
+      school: evidenceText("school"), item_type: evidenceText("item_type"), size: evidenceText("size"),
+      condition: evidenceText("condition"), privacy: evidenceText("privacy"),
+    },
+    visibleLabelText: typeof raw.visible_label_text === "string" ? raw.visible_label_text : null,
+    reviewFlags: Array.isArray(raw.review_flags) ? raw.review_flags.filter((flag): flag is string => typeof flag === "string") : [],
     bagSchoolId,
   };
 
