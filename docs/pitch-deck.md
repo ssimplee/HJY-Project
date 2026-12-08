@@ -44,6 +44,7 @@ Speaker note: Reset with `npm run demo:reset`. The earlier P3 PE-top request sho
 - Donation records do not store donor identity.
 - Delivery addresses are cleared after delivery completes.
 - Collection requires the code, family-name check and ID confirmation.
+- Photos showing a child or a name tag can't enter stock: staff must retake them and pass the AI check again (enforced in the database), and flagged photos are deleted.
 
 ## 6. Operations teams can see what matters
 
