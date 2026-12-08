@@ -17,9 +17,9 @@
 ## Day 1: Foundations
 
 ### All
-- [ ] Confirm the open questions Q1–Q6 (requirements §9), especially **which real schools** (Q2)
+- [x] Open questions settled: name PassDown, 5 real schools chosen (Q2), defaults kept for Q3–Q6
 - [x] Repo: Next.js 16 + TS + Tailwind + shadcn/ui *(day1-setup)*
-- [ ] Deploy to Vercel *(deferred: do when switching to the cloud Supabase)*
+- [x] Deployed: cloud Supabase (`db push --remote`, staff account) + Vercel from `main`
 - [x] Local Supabase config + `.env.example` (design-specs §12). Cloud project created, linked later
 - [ ] Each teammate: install Docker, `npm install`, `npm run db:start`, fill `.env.local` (see README)
 - [x] Shared Zod schemas (`lib/ai/schemas.ts`) + enums (`lib/domain.ts`, tested against the DB enums)
@@ -31,7 +31,7 @@
 - [x] `seed.sql` v1: hub + **placeholder** schools; staff user via `npm run seed:users`; personas in `lib/mock/personas.ts`
 - [x] Real schools seeded: Nanyang Pri, Rulang Pri, Hwa Chong, Dunman High, Nan Hua High (`colour_notes` researched)
 - [ ] Fix the `TODO` parts of `colour_notes` from the borrowed uniforms (bottoms colours, Rulang details)
-- [ ] Generate Supabase TS types (`npx supabase gen types typescript --local > lib/supabase/types.ts`, needs Docker)
+- [x] ~~Generate Supabase TS types~~ *Skipped on purpose: no visible benefit for the demo; tests cover DB mistakes. Post-hackathon cleanup.*
 
 ### A
 - [x] Gemini client + scan prompt (§5.3) + `npm run scan:test` script
@@ -104,6 +104,8 @@
 - [x] Edit / remove available stock after confirmation (`/staff/inventory/[id]`): corrections re-check the waitlist, priority holds respected, reserved items protected, 11 DB tests
 - [x] Privacy fix: flagged photos (person / name tag) can't be confirmed with a tick; staff must retake photos and pass the AI re-check, enforced by a DB trigger; flagged photos deleted on retake/reject (7 DB tests)
 - [x] Demo seed fixed: items match each school (Hwa Chong boys only, primary pinafores) + photo placeholder (5 DB tests)
+- [x] Back links on login / staff login / verify / add child / catalogue / FAQ; capitalised labels (Boy, PE top), sorted size filter, Review link for pending items
+- [x] Simple input sanitisation (`lib/sanitize.ts`): invisible/control characters stripped, whitespace tidied, length caps, no < > in names/sizes; applied to every free-text field
 
 ### B
 - [x] Realtime notification bell (FR-36)
@@ -133,14 +135,14 @@
 - [ ] Hotspot, chargers, real uniforms + labels on the table
 - [ ] Final deploy, reset the seed, tag `v1.0-demo`
 
-### Prepare answers for likely judge questions
-- [ ] "Why not Carousell / school pre-loved sales?" (incoming students can't get to them before term starts, no priority, no size matching, unsafe to sell openly)
-- [ ] "How does the real verification work?" (iCON domain, Myinfo, school-confirmed FAS)
-- [ ] "Isn't it unfair to make general families wait?" (only scarce sizes, 48 h, automatic release)
-- [ ] "What stops resellers or misuse?" (verified students, caps, ID check at collection)
-- [ ] "What happens when the AI is wrong?" (confidence scores + staff review)
-- [ ] "Who runs and pays for the hub and delivery?" (government-backed, software is cheap)
-- [ ] "Do the schools know about this?" (concept demo, not affiliated, next step is to pilot with a parent group)
+### Prepare answers for likely judge questions *(written in `docs/pitch-deck.md` → Judge Q&A; still rehearse them out loud)*
+- [x] "Why not Carousell / school pre-loved sales?" (incoming students can't get to them before term starts, no priority, no size matching, unsafe to sell openly)
+- [x] "How does the real verification work?" (iCON domain, Myinfo, school-confirmed FAS)
+- [x] "Isn't it unfair to make general families wait?" (only scarce sizes, 48 h, automatic release)
+- [x] "What stops resellers or misuse?" (verified students, caps, ID check at collection)
+- [x] "What happens when the AI is wrong?" (confidence scores + staff review)
+- [x] "Who runs and pays for the hub and delivery?" (government-backed, software is cheap)
+- [x] "Do the schools know about this?" (concept demo, not affiliated, next step is to pilot with a parent group)
 
 ---
 

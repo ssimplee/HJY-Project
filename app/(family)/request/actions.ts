@@ -1,5 +1,6 @@
 "use server";
 
+import { cleanMultiline } from "@/lib/sanitize";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { GENDERS, ITEM_TYPES } from "@/lib/domain";
@@ -34,7 +35,7 @@ export async function submitRequest(_prev: RequestState, form: FormData): Promis
     childId,
     needs: parsed.data,
     fulfilment,
-    deliveryAddress: form.get("delivery_address")?.toString(),
+    deliveryAddress: cleanMultiline(form.get("delivery_address"), 200),
   });
   if (!result.ok) return { error: result.error };
   redirect(`/requests/${result.requestId}?created=1`);

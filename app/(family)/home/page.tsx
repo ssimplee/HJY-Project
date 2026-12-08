@@ -5,6 +5,7 @@ import { Badge, Card } from "@/components/ui/primitives";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { signOut } from "@/app/login/actions";
 import { rankLabel, sizeRankForChild } from "@/lib/sizes";
+import { genderLabel } from "@/lib/labels";
 
 export default async function FamilyHome({ searchParams }: { searchParams: Promise<{ added?: string }> }) {
   const { added } = await searchParams;
@@ -39,7 +40,7 @@ export default async function FamilyHome({ searchParams }: { searchParams: Promi
               <div>
                 <p className="font-medium">{c.nickname}</p>
                 <p className="text-sm text-muted-foreground">
-                  {(c.schools as unknown as { name: string } | null)?.name} · {c.level} · {c.gender}
+                  {(c.schools as unknown as { name: string } | null)?.name} · {c.level} · {genderLabel(c.gender)}
                 </p>
               </div>
             </div>

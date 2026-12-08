@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createSupabaseServer, getStaffSession } from "@/lib/supabase/server";
 import { parseReview } from "@/lib/review";
 import { sizeRankFromLabel } from "@/lib/sizes";
+import { cleanLine } from "@/lib/sanitize";
 
 export type EditState = { errors?: Record<string, string>; error?: string };
 
@@ -36,7 +37,7 @@ export async function updateStockItem(id: string, _prev: EditState, form: FormDa
 
 export async function retireStockItem(id: string, _prev: EditState, form: FormData): Promise<EditState> {
   if (!(await getStaffSession())) return { error: "Only hub staff can remove stock." };
-  const reason = form.get("reason")?.toString().trim() ?? "";
+  const reason = cleanLine(form.get("reason"), 100);
   if (!reason) return { errors: { reason: "Choose or type a reason." } };
 
   const supabase = await createSupabaseServer();

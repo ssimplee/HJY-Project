@@ -71,3 +71,31 @@ Closing line: PassDown makes every usable uniform easier to give, fairer to rece
 - 1:35–1:45 — ask the chatbot for the wait estimate
 - 1:45–1:55 — pack, ready and collect using the collection code
 - 1:55–2:00 — show impact counters and close with the pilot ask
+
+## Judge Q&A: prepared answers
+
+Short, honest answers. Say "concept demo" whenever something is mocked.
+
+**Why not Carousell or the school's pre-loved sale?**
+Those don't reach the families who need uniforms most, when they need them. Incoming P1/Sec 1 students can't get to a school's pre-loved rack before term starts; sales give no priority to families on financial assistance and don't match sizes; and selling uniforms openly online lets strangers obtain them. PassDown is free, verified-student-only, size-matched and priority-ordered.
+
+**How does verification work for real?**
+The demo mocks it. In a real rollout: students sign in with their MOE student account (one domain for all MOE students, so it proves "is a student"); the parent verifies once with Singpass/Myinfo for household income; financial-assistance status is confirmed by the school. The app already keeps these in separate, swappable places.
+
+**Isn't it unfair to make general families wait?**
+Only when supply is short. In-stock items go to whoever asks first. Priority order only applies to the waitlist, and the 48-hour priority hold only applies to sizes that are genuinely scarce (more requested than donated recently). After 48 hours it's released to everyone automatically. Every reservation shows its reason.
+
+**What stops resellers or misuse?**
+Only verified students can request; per-child caps (e.g. 3 shirts); collection needs the collection code, a name check and ID; items are tied to a specific child's school and size.
+
+**What happens when the AI is wrong?**
+AI suggests, staff confirm. Every field shows a confidence score; anything below 70%, and any school guessed without a visible crest or embroidery, is highlighted "Check this". Staff can correct items even after confirming. Allocation and priority never use AI: they are fixed, tested rules.
+
+**What about children's privacy in photos?**
+Staff are told never to photograph children. If the AI spots a person or a name tag, the item can't be confirmed until the photos are retaken and pass the AI check again: this is enforced in the database, not just the screen, and the flagged photos are deleted.
+
+**Who runs and pays for it?**
+The concept assumes a government-backed collection hub (or school parent groups as collection points). The software itself is cheap to run: one web app and one database, with AI calls only when an item is scanned or a family asks the chatbot.
+
+**Do the schools know about this?**
+No: it's a concept demo and isn't affiliated with or endorsed by the schools shown. The realistic next step is a pilot with one school's parent support group.

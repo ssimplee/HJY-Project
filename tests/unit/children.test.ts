@@ -28,3 +28,10 @@ test("bad input is reported per field", () => {
 test("height is required and must be whole cm", () => {
   for (const h of ["", "abc", "150.5"]) assert.equal(parseChild({ ...ok, height_cm: h }, schools).ok, false, h);
 });
+
+test("nicknames are cleaned and can't carry markup", () => {
+  const r = parseChild({ ...ok, nickname: "  Ah​ Boy  " }, schools);
+  assert.ok(r.ok && r.child.nickname === "Ah Boy");
+  const bad = parseChild({ ...ok, nickname: "<img src=x onerror=alert(1)>" }, schools);
+  assert.ok(!bad.ok && /< or >/.test(bad.errors.nickname));
+});

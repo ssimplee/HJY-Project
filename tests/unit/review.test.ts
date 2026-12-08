@@ -56,3 +56,10 @@ test("photo checks: required, type, size", () => {
   assert.match(checkPhoto({ type: "image/png", size: 6 * 1024 * 1024 })!, /large/);
   assert.equal(checkPhoto({ type: "image/webp", size: 1000 }), null);
 });
+
+test("size labels and defects are cleaned; markup in sizes is rejected", () => {
+  const r = parseReview({ ...valid, size_label: " M​ ", defects: " stain\u0007 on cuff ,  " }, { privacyFlags: [], schoolIds });
+  assert.ok(r.ok && r.update.size_label === "M" && r.update.defects.join("|") === "stain on cuff");
+  const bad = parseReview({ ...valid, size_label: "<b>M</b>" }, { privacyFlags: [], schoolIds });
+  assert.ok(!bad.ok && /< or >/.test(bad.errors.size_label));
+});

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, FormError, Input, Label, PocBadge } from "@/components/ui/primitives";
 import { DEMO_OTP_HINT, NOT_STUDENT_MESSAGE, isStudentEmail } from "@/lib/mock/sso";
 import { signInStudent, type LoginState } from "./actions";
+import { BackLink } from "@/components/back-link";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -21,7 +22,8 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md items-center px-4">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-3 px-4">
+      <BackLink href="/">Back to home</BackLink>
       <Card className="w-full space-y-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">

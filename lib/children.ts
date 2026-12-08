@@ -1,5 +1,6 @@
 // Child profile rules (FR-30). Pure: unit-tested in tests/unit/children.test.ts. No photos of children, ever.
 import { z } from "zod";
+import { cleanLine, hasAngleBrackets } from "./sanitize.ts";
 
 export const PRIMARY_LEVELS = ["P1", "P2", "P3", "P4", "P5", "P6"] as const;
 export const SECONDARY_LEVELS = ["S1", "S2", "S3", "S4", "S5", "JC1", "JC2"] as const;
@@ -12,7 +13,10 @@ const optionalNumber = (min: number, max: number, msg: string) =>
   z.preprocess((v) => (v === "" || v == null ? null : Number(v)), z.number({ message: msg }).min(min, msg).max(max, msg).nullable());
 
 const ChildInput = z.object({
-  nickname: z.string().trim().min(1, "Enter a nickname (no full name needed).").max(30, "Keep it under 30 characters."),
+  nickname: z.preprocess((v) => cleanLine(v, 60), z.string()
+    .min(1, "Enter a nickname (no full name needed).")
+    .max(30, "Keep it under 30 characters.")
+    .refine((v) => !hasAngleBrackets(v), "Nicknames can't contain < or >.")),
   school_id: z.string().min(1, "Choose the school."),
   level: z.string().min(1, "Choose the level."),
   gender: z.enum(["boy", "girl"], { message: "Choose boy or girl." }),

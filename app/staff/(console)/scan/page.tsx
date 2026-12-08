@@ -5,6 +5,7 @@ import { ScanForm } from "./scan-form";
 import { getBagSchoolId } from "@/lib/staff-bag";
 import { Button } from "@/components/ui/button";
 import { newBag } from "./actions";
+import { itemLabel } from "@/lib/labels";
 
 const DONE_MESSAGES: Record<string, string> = {
   confirmed: "Item confirmed and added to stock.",
@@ -56,7 +57,7 @@ export default async function ScanPage({ searchParams }: { searchParams: Promise
                 <Link href={`/staff/review/${item.id}`}>
                   <Card className="flex items-center justify-between p-3 hover:border-primary">
                     <span className="text-sm">
-                      {(item.schools as unknown as { name: string } | null)?.name ?? "School?"} · {item.item_type ?? "item?"} · size {item.size_label ?? "?"}
+                      {(item.schools as unknown as { name: string } | null)?.name ?? "School?"} · {item.item_type ? itemLabel(item.item_type) : "item?"} · size {item.size_label ?? "?"}
                     </span>
                     <Badge tone="poc">Review</Badge>
                   </Card>

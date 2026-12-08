@@ -1,6 +1,7 @@
 // Validation for the staff review form (FR-12–15). Pure: unit-tested in tests/unit/review.test.ts.
 import { z } from "zod";
 import { CONDITIONS, GENDERS, ITEM_TYPES } from "./domain.ts";
+import { cleanLine, hasAngleBrackets } from "./sanitize.ts";
 
 export const GENERAL_ITEM = "general";
 
@@ -22,9 +23,12 @@ const ReviewInput = z.object({
   school: z.string().min(1, "Choose the school, or General item."),
   item_type: z.enum(ITEM_TYPES, { message: "Choose the item type." }),
   gender: z.enum(GENDERS, { message: "Choose boy, girl or unisex." }),
-  size_label: z.string().trim().min(1, "Enter the size from the label.").max(20),
+  size_label: z.preprocess((v) => cleanLine(v, 40), z.string()
+    .min(1, "Enter the size from the label.")
+    .max(20, "Size is too long (max 20 characters).")
+    .refine((v) => !hasAngleBrackets(v), "Size can't contain < or >.")),
   condition: z.enum(CONDITIONS, { message: "Choose a condition grade." }),
-  defects: z.string().max(300).default(""),
+  defects: z.preprocess((v) => cleanLine(v ?? "", 300), z.string()),
 });
 
 export interface ReviewUpdate {
