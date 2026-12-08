@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(20);
 
 insert into auth.users (id, email, raw_user_meta_data) values
   ('f4111111-1111-1111-1111-111111111111', 'day4a@students.edu.sg', '{}'),
@@ -29,6 +29,14 @@ insert into public.reservations (request_id, item_id, hub_id, status, reason)
 select 'f4e22222-2222-2222-2222-222222222222', 'f4a22222-2222-2222-2222-222222222222', hub, 'ready', 'test' from d4_ctx;
 
 set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"f4111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+select is((select count(*)::int from public.request_item_progress('f4e11111-1111-1111-1111-111111111111')), 1,
+  'family can read limited item progress for its request');
+select is((select item_type::text from public.request_item_progress('f4e11111-1111-1111-1111-111111111111')), 'shirt',
+  'item progress identifies which request line is ready');
+select set_config('request.jwt.claims', '{"sub":"f4222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+select throws_ok($$ select * from public.request_item_progress('f4e11111-1111-1111-1111-111111111111') $$,
+  '42501', null, 'another family cannot read item progress');
 select set_config('request.jwt.claims', '{"sub":"f4111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
 select throws_ok($$ select public.collect_request('f4e11111-1111-1111-1111-111111111111') $$, '42501', null, 'family cannot complete handover');
 select set_config('request.jwt.claims', '{"sub":"f4333333-3333-3333-3333-333333333333","role":"authenticated"}', true);
