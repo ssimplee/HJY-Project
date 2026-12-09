@@ -11,9 +11,14 @@ insert into public.schools (name, level, colour_notes) values
    'White short-sleeved shirt with shoulder epaulettes (buttoned), two flap chest pockets, metal buttons, '
    'school name "南洋" embroidered in red Chinese characters on the left chest. '
    'TODO: confirm bottoms colour and girls'' attire.'),
+  -- Rulang crest: https://www.rulangpri.moe.edu.sg/about-rulang/school-crest-n-philosophy/
+  -- Uniform pieces: https://shanghai-uniforms.sg/shop/category/rulang-primary-151
+  -- Garment colours and marking placement observed in the six Rulang reference photos.
   ('Rulang Primary School', 'primary',
-   'School colours red, blue and yellow (crest uses these colours). '
-   'TODO: describe shirt, bottoms and where the crest/badge sits from a real uniform.'),
+   'White short-sleeved button-front shirt and white square-neck blouse with small maroon "Rulang" embroidery on the wearer''s left chest. '
+   'White PE polo with maroon collar, sleeve trim and side panels, and a rectangular rising-sun badge on the wearer''s left chest. '
+   'Maroon PE shorts may show white "RULANG" lettering on the wearer''s left leg. '
+   'Formal shorts and pleated skirt are plain maroon in the reference photos, with no visible school marking. Colour alone does not identify their school.'),
   ('Hwa Chong Institution', 'secondary',
    'White short-sleeved shirt with four brass buttons (two on the shoulder epaulettes), worn with khaki shorts (Sec 1-3). '
    'PE T-shirt / shorts may carry the school logo, school name or the "华中" calligraphic logo.'),

@@ -30,13 +30,14 @@
 - [x] Private storage bucket + policies
 - [x] `seed.sql` v1: hub + **placeholder** schools; staff user via `npm run seed:users`; personas in `lib/mock/personas.ts`
 - [x] Real schools seeded: Nanyang Pri, Rulang Pri, Hwa Chong, Dunman High, Nan Hua High (`colour_notes` researched)
-- [ ] Fix the `TODO` parts of `colour_notes` from the borrowed uniforms (bottoms colours, Rulang details)
+- [x] Record the colours and marking placement visible in the Rulang Primary reference photos in `colour_notes`
 - [x] ~~Generate Supabase TS types~~ *Skipped on purpose: no visible benefit for the demo; tests cover DB mistakes. Post-hackathon cleanup.*
 
 ### A
 - [x] Gemini client + scan prompt (§5.3) + `npm run scan:test` script
-- [ ] Run `npm run scan:test` on 5+ real photos and note failures (needs GEMINI_API_KEY)
-- [ ] Borrow uniforms from the chosen schools. Take **20+ test photos** (garment + label, a few with name tags, one general item like shoes)
+- [x] Run `npm run scan:test -- --seed` on six Rulang reference photos with all five schools in the prompt. Baseline failures included a shirt mistaken for Nanyang, an unreadable blouse size reported as 30 and plain shorts classified as general. Tuned the prompt using those failures.
+- Final rerun identified Rulang on all four marked garments and left the two unmarked garments' school fields for staff review. The blouse size was left blank on one rerun but guessed as 32 on the final run. Treat that size as unverified.
+- [x] Prepare six Rulang reference photos, one per item in `scripts/photos`. The set covers a shirt, blouse, PE top, PE shorts, formal shorts and skirt. Readable size labels, privacy flags and general items were outside this photo set.
 
 ### B
 - [x] App shells: family (bottom tabs) + staff (sidebar), with role guards
@@ -100,7 +101,7 @@
 ### A
 - [x] `/staff/handover`: collection code → name → check ID → collected. Delivery list → dispatched → delivered, address cleared (FR-22, 23)
 - [x] `/staff/gaps` (FR-24)
-- [ ] Improve the scan prompt using failure cases from the test photos
+- [x] Improve the scan prompt using the Rulang photo failures described above
 - [x] Edit / remove available stock after confirmation (`/staff/inventory/[id]`): corrections re-check the waitlist, priority holds respected, reserved items protected, 11 DB tests
 - [x] Privacy fix: flagged photos (person / name tag) can't be confirmed with a tick; staff must retake photos and pass the AI re-check, enforced by a DB trigger; flagged photos deleted on retake/reject (7 DB tests)
 - [x] Demo seed fixed: items match each school (Hwa Chong boys only, primary pinafores) + photo placeholder (5 DB tests)

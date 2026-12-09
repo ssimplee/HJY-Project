@@ -16,6 +16,9 @@ test("prompt lists every school id with its notes", () => {
   assert.match(prompt, /- s-2: Beta Primary \(primary\)\. Look: no notes/);
   assert.match(prompt, /name_tag/);
   assert.match(prompt, /Do not fill in a hidden digit/);
+  assert.match(prompt, /A visible label with illegible writing is not a readable size/);
+  assert.match(prompt, /unmarked uniform garment[\s\S]*?Keep is_general_item = false/);
+  assert.match(prompt, /partially legible characters[\s\S]*?leave school_id null/);
   assert.match(prompt, /personal name as a privacy flag, not as evidence of the school/);
   assert.match(prompt, /appear to show different items/);
   assert.match(prompt, /even a hand or reflection/);
