@@ -56,7 +56,7 @@ export default function Landing() {
                                 <Shirt className="size-16 text-primary/40" aria-hidden />
                             </div>
                             <dl className="grid grid-cols-3 gap-2 text-sm">
-                                {[["Item", "Pinafore"], ["Size", "Sec 1–2"], ["Condition", "Good"]].map(([k, v]) => (
+                                {[["Item", "Pinafore"], ["Size", "M"], ["Condition", "A · like new"]].map(([k, v]) => (
                                     <div key={k} className="rounded-lg bg-muted p-2">
                                         <dt className="text-xs text-muted-foreground">{k}</dt>
                                         <dd className="font-semibold">{v}</dd>
