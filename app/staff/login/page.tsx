@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Warehouse } from "lucide-react";
+import { Warehouse, Shirt } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, FormError, Input, Label } from "@/components/ui/primitives";
 import { signInStaff, type StaffLoginState } from "./actions";
@@ -11,9 +11,13 @@ export default function StaffLoginPage() {
   const [state, formAction, pending] = useActionState<StaffLoginState, FormData>(signInStaff, {});
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-3 px-4">
-      <BackLink href="/">Back to home</BackLink>
-      <Card className="w-full space-y-5">
+      <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 px-4 py-10">
+          <div className="flex items-center gap-2 text-primary">
+              <Shirt className="size-6" aria-hidden />
+              <span className="font-display text-xl font-semibold">PassDown</span>
+          </div>
+          <BackLink href="/">Back to home</BackLink>
+          <Card className="w-full space-y-5 shadow-lg">
         <div className="flex items-center gap-2">
           <Warehouse className="size-6 text-primary" aria-hidden />
           <h1 className="text-lg font-semibold">Hub staff sign in</h1>
