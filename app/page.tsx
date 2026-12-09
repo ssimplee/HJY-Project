@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ScanLine, ShieldCheck, HeartHandshake, Shirt, MessageCircle, ArrowRight, Check } from "lucide-react";
+import { ScanLine, ShieldCheck, HeartHandshake, Shirt, ArrowRight, Check } from "lucide-react";
 
 const stats = [
     { value: "$0", label: "cost to families, ever" },
@@ -99,28 +99,6 @@ export default function Landing() {
                             <p className="mt-1 text-sm text-muted-foreground">{text}</p>
                         </div>
                     ))}
-                </div>
-            </section>
-
-            {/* AI SECTION */}
-            <section className="mx-auto max-w-6xl px-6 pb-16">
-                <div className="grid gap-6 rounded-3xl bg-primary p-8 text-primary-foreground md:grid-cols-2 md:p-12">
-                    <div>
-                        <h2 className="font-display text-3xl font-semibold">AI where it actually helps</h2>
-                        <p className="mt-3 text-white/85">
-                            Two jobs, nothing for show. Both keep a human in control.
-                        </p>
-                    </div>
-                    <ul className="space-y-4">
-                        <li className="flex gap-3">
-                            <ScanLine className="mt-1 size-5 shrink-0 text-accent" aria-hidden />
-                            <span><b>Scan to stock.</b> Photos in, item details out. Staff confirm before anything is listed.</span>
-                        </li>
-                        <li className="flex gap-3">
-                            <MessageCircle className="mt-1 size-5 shrink-0 text-accent" aria-hidden />
-                            <span><b>Status chatbot.</b> Families ask "how long do I wait?" and get an answer about their own request.</span>
-                        </li>
-                    </ul>
                 </div>
             </section>
 
