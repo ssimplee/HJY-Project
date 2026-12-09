@@ -2,9 +2,9 @@ import Link from "next/link";
 import { ScanLine, ShieldCheck, HeartHandshake, Shirt, MessageCircle, ArrowRight, Check } from "lucide-react";
 
 const stats = [
-    { value: "$XX", label: "average cost of a new uniform set (add source)" },
-    { value: "XX%", label: "of outgrown uniforms never reused (add source)" },
-    { value: "$0", label: "cost to families on PassDown" },
+    { value: "$0", label: "cost to families, ever" },
+    { value: "10", label: "uniform item types covered, from shirts to school shoes" },
+    { value: "2", label: "priority tiers, so families who need it most go first" },
 ];
 
 const steps = [
