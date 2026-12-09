@@ -1,4 +1,4 @@
-# task.md: UniShare (working name)
+# task.md: PassDown (working name)
 
 3 people · 5 days · Next.js + Supabase + Gemini. References: `requirements.md` (FR IDs), `design-specs.md` (§ sections). v0.2.
 
@@ -17,7 +17,7 @@
 ## Day 1: Foundations
 
 ### All
-- [x] Open questions settled: name UniShare, 5 real schools chosen (Q2), defaults kept for Q3–Q6
+- [x] Open questions settled: name PassDown, 5 real schools chosen (Q2), defaults kept for Q3–Q6
 - [x] Repo: Next.js 16 + TS + Tailwind + shadcn/ui *(day1-setup)*
 - [x] Deployed: cloud Supabase (`db push --remote`, staff account) + Vercel from `main`
 - [x] Local Supabase config + `.env.example` (design-specs §12). Cloud project created, linked later

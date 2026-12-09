@@ -1,12 +1,12 @@
-# UniShare pitch deck v1
+# PassDown pitch deck v1
 
-Seven slides for a short concept pitch. UniShare is a proof of concept and is not affiliated with the schools named in the demo.
+Seven slides for a short concept pitch. PassDown is a proof of concept and is not affiliated with the schools named in the demo.
 
 ## 1. A new school should not mean a new financial burden
 
 - Families can need a complete new uniform soon after school placement.
 - Usable donated uniforms exist, but finding the right school, item and size is fragmented.
-- UniShare turns donations into a dignified, trackable service.
+- PassDown turns donations into a dignified, trackable service.
 
 Speaker note: Do not quote a cohort size until it has been checked against a current official source.
 
@@ -60,7 +60,7 @@ Speaker note: Reset with `npm run demo:reset`. The earlier P3 PE-top request sho
 - Replace the proof-of-concept sign-in with approved iCON/Myinfo and school-confirmed assistance checks.
 - Explore subsidised delivery, more hubs, textbooks and care equipment only after the uniform flow works reliably.
 
-Closing line: UniShare makes every usable uniform easier to give, fairer to receive and simpler to account for.
+Closing line: PassDown makes every usable uniform easier to give, fairer to receive and simpler to account for.
 
 ## Two-minute demo run sheet
 
@@ -77,7 +77,7 @@ Closing line: UniShare makes every usable uniform easier to give, fairer to rece
 Short, honest answers. Say "concept demo" whenever something is mocked.
 
 **Why not Carousell or the school's pre-loved sale?**
-Those don't reach the families who need uniforms most, when they need them. Incoming P1/Sec 1 students can't get to a school's pre-loved rack before term starts; sales give no priority to families on financial assistance and don't match sizes; and selling uniforms openly online lets strangers obtain them. UniShare is free, verified-student-only, size-matched and priority-ordered.
+Those don't reach the families who need uniforms most, when they need them. Incoming P1/Sec 1 students can't get to a school's pre-loved rack before term starts; sales give no priority to families on financial assistance and don't match sizes; and selling uniforms openly online lets strangers obtain them. PassDown is free, verified-student-only, size-matched and priority-ordered.
 
 **How does verification work for real?**
 The demo mocks it. In a real rollout: students sign in with their MOE student account (one domain for all MOE students, so it proves "is a student"); the parent verifies once with Singpass/Myinfo for household income; financial-assistance status is confirmed by the school. The app already keeps these in separate, swappable places.

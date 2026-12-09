@@ -1,4 +1,4 @@
-# UniShare (HackRift)
+# PassDown (HackRift)
 
 Free school uniforms, shared fairly. Verified students only, families who need it most go first, and AI takes the slow sorting work off hub staff.
 

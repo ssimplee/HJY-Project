@@ -14,7 +14,7 @@ export default function StaffLoginPage() {
       <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 px-4 py-10">
           <div className="flex items-center gap-2 text-primary">
               <Shirt className="size-6" aria-hidden />
-              <span className="font-display text-xl font-semibold">UniShare</span>
+              <span className="font-display text-xl font-semibold">PassDown</span>
           </div>
           <BackLink href="/">Back to home</BackLink>
           <Card className="w-full space-y-5 shadow-lg">

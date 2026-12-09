@@ -26,7 +26,7 @@ export default async function VerifyPage() {
         </div>
         <p className="text-sm text-muted-foreground">
           A parent verifies once so we can serve families who need it most first. With your consent,
-          UniShare would receive:
+          PassDown would receive:
         </p>
         <ul className="list-inside list-disc text-sm">
           <li>Your name</li>
