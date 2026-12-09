@@ -2,21 +2,28 @@
 
 /* Calm, school-agnostic palette: neutral base + one teal accent (design-specs §9). */
 @theme {
-  --color-background: #ffffff;
-  --color-foreground: #1c1f23;
-  --color-card: #ffffff;
-  --color-muted: #f2f4f5;
-  --color-muted-foreground: #5b6470;
-  --color-border: #dfe3e6;
-  --color-primary: #0f766e;
-  --color-primary-foreground: #ffffff;
-  --color-destructive: #b42318;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --color-background: #fbf7f0;
+    --color-foreground: #1c1f23;
+    --color-card: #ffffff;
+    --color-muted: #f3ede2;
+    --color-muted-foreground: #5b6470;
+    --color-border: #e6ddcf;
+    --color-primary: #0f766e;
+    --color-primary-foreground: #ffffff;
+    --color-ink: #0b3d3a;
+    --color-accent: #f2a65a;
+    --color-destructive: #b42318;
 }
 
-html, body {
-  background: var(--color-muted);
-  color: var(--color-foreground);
+@theme inline {
+    --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+    --font-display: var(--font-fraunces), Georgia, serif;
+}
+
+html,
+body {
+    background: var(--color-background);
+    color: var(--color-foreground);
 }
 
 body {

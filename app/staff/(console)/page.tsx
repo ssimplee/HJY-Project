@@ -28,7 +28,7 @@ export default async function StaffDashboard({ searchParams }: { searchParams: P
   ];
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Dashboard</h1>
+    <h1 className="font-display text-3xl font-semibold">Dashboard</h1>
       {done && DONE[done] && <p role="status" className="rounded-lg bg-emerald-50 px-4 py-2 text-sm text-emerald-900">{DONE[done]}: {count} item(s).</p>}
       {done === "seed_rulang_demo" && <p role="status" className="rounded-lg bg-emerald-50 px-4 py-2 text-sm text-emerald-900">Rulang demo data is ready. Use Release holds now and Run expiry now, then open Packing to see the reassigned uniforms.</p>}
       {error && <p role="alert" className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-900">{error}</p>}
@@ -36,11 +36,11 @@ export default async function StaffDashboard({ searchParams }: { searchParams: P
         {counters.map(([label, value]) => (
           <Card key={label}>
             <p className="text-sm text-muted-foreground">{label}</p>
-            <p className="text-3xl font-semibold">{value}</p>
+            <p className="font-display text-4xl font-semibold text-primary">{value}</p>
           </Card>
         ))}
       </section>
-      <section className="space-y-3"><h2 className="font-semibold">Today</h2><div className="grid gap-3 md:grid-cols-3">{work.map(({ label, value, href, icon: Icon }) => <Link key={label} href={href}><Card className="flex items-center justify-between hover:border-primary"><span className="flex items-center gap-3"><Icon className="size-5 text-primary" />{label}</span><Badge>{value}</Badge></Card></Link>)}</div></section>
+          <section className="space-y-3"><h2 className="font-semibold">Today</h2><div className="grid gap-3 md:grid-cols-3">{work.map(({ label, value, href, icon: Icon }) => <Link key={label} href={href}><Card className="flex items-center justify-between hover:border-primary"><span className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-full bg-primary/10"><Icon className="size-5 text-primary" aria-hidden /></span>{label}</span><Badge>{value}</Badge></Card></Link>)}</div></section>
       {process.env.DEMO_MODE === "true" && (
         <Card className="space-y-3">
           <div className="flex items-center gap-2"><h2 className="font-semibold">Demo controls</h2><PocBadge /></div>

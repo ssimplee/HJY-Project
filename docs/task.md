@@ -31,6 +31,7 @@
 - [x] `seed.sql` v1: hub + **placeholder** schools; staff user via `npm run seed:users`; personas in `lib/mock/personas.ts`
 - [x] Real schools seeded: Nanyang Pri, Rulang Pri, Hwa Chong, Dunman High, Nan Hua High (`colour_notes` researched)
 - [x] Record the colours and marking placement visible in the Rulang Primary reference photos in `colour_notes`
+- [x] Migration `20261209000001_rulang_colour_notes.sql` copies the new Rulang notes into already-seeded databases (cloud): run `npx supabase db push --remote` after merging
 - [x] ~~Generate Supabase TS types~~ *Skipped on purpose: no visible benefit for the demo; tests cover DB mistakes. Post-hackathon cleanup.*
 
 ### A

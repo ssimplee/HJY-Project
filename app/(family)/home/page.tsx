@@ -6,6 +6,8 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { signOut } from "@/app/login/actions";
 import { rankLabel, sizeRankForChild } from "@/lib/sizes";
 import { genderLabel } from "@/lib/labels";
+import { UserPlus } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 
 export default async function FamilyHome({ searchParams }: { searchParams: Promise<{ added?: string }> }) {
   const { added } = await searchParams;
@@ -21,15 +23,17 @@ export default async function FamilyHome({ searchParams }: { searchParams: Promi
 
   return (
     <div className="space-y-5">
-      <header className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-sm text-muted-foreground">Welcome</p>
-          <h1 className="text-xl font-semibold">{profile?.display_name ?? "Family"}</h1>
-        </div>
-        <form action={signOut}><Button variant="ghost" size="sm">Sign out</Button></form>
-      </header>
+          <header className="flex items-start justify-between gap-3 rounded-2xl bg-ink p-5 text-white">
+              <div className="space-y-3">
+                  <div>
+                      <p className="text-sm text-white/70">Welcome</p>
+                      <h1 className="font-display text-2xl font-semibold">{profile?.display_name ?? "Family"}</h1>
+                  </div>
+                  {isPriority && <Badge tone="priority" className="bg-accent text-ink">You&apos;re on the priority queue</Badge>}
+              </div>
+              <form action={signOut}><Button variant="ghost" size="sm" className="text-white hover:bg-white/10">Sign out</Button></form>
+          </header>
 
-      {isPriority && <Badge tone="priority">You&apos;re on the priority queue</Badge>}
       {added && <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900">Child added.</p>}
 
       <section className="space-y-3">
@@ -54,7 +58,7 @@ export default async function FamilyHome({ searchParams }: { searchParams: Promi
             </Link>
           </Card>
         )) : (
-          <Card className="text-sm text-muted-foreground">Add a child to start requesting uniforms.</Card>
+            <EmptyState icon={UserPlus} title="No children added yet" text="Add a child to start requesting uniforms." />
         )}
         <Link href="/children/new" className={buttonVariants({ variant: "outline", className: "w-full" })}>
           <Plus className="size-4" aria-hidden /> Add a child
