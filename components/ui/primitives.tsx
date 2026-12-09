@@ -5,7 +5,7 @@ export function Input({ className, ...props }: ComponentProps<"input">) {
   return (
     <input
       className={cn(
-        "w-full min-h-11 rounded-lg border border-border bg-background px-3 py-2 text-base",
+        "w-full min-h-11 rounded-xl border border-border bg-white px-3 py-2 text-base",
         "focus-visible:outline-2 focus-visible:outline-primary aria-invalid:border-destructive",
         className,
       )}
@@ -19,13 +19,13 @@ export function Label({ className, ...props }: ComponentProps<"label">) {
 }
 
 export function Card({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("rounded-xl border border-border bg-card p-5 shadow-sm", className)} {...props} />;
+    return <div className={cn("rounded-2xl border border-border bg-card p-5 shadow-sm", className)} {...props} />;
 }
 
 const badgeTones = {
   neutral: "bg-muted text-foreground",
   poc: "bg-amber-100 text-amber-900",
-  priority: "bg-violet-100 text-violet-900",
+  priority: "bg-accent/25 text-ink",
   success: "bg-emerald-100 text-emerald-900",
 } as const;
 
