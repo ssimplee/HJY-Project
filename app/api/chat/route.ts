@@ -6,7 +6,7 @@ import { CHAT_FUNCTIONS, runChatTool } from "@/lib/ai/chat-tools";
 import { CHAT_SYSTEM_PROMPT, classifyQuestion, guardedReply } from "@/lib/ai/chat-prompt";
 
 const bodySchema = z.object({ messages: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(2000).transform((v) => cleanMultiline(v, 500)).pipe(z.string().min(1)) })).min(1).max(12) });
-const fallback = "I couldn't check live status right now. Please see /faq or contact hub@passdown.demo (Mon–Sat, 10am–6pm).";
+const fallback = "I couldn't check live status right now. Please see /faq or contact hub@UniShare.demo (Mon–Sat, 10am–6pm).";
 
 export async function POST(request: Request) {
   const session = await getSessionProfile();

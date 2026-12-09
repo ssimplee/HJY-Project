@@ -22,7 +22,7 @@ export default function Landing() {
                 <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 md:grid-cols-2 md:py-24">
                     <div className="space-y-6">
                         <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-sm font-medium text-accent">
-                            <Shirt className="size-4" aria-hidden /> PassDown
+                            <Shirt className="size-4" aria-hidden /> UniShare
                         </p>
                         <h1 className="font-display text-4xl font-semibold leading-tight sm:text-5xl">
                             Outgrown uniforms,<br />

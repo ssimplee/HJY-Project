@@ -6,7 +6,7 @@ export const STUDENT_EMAIL_RE = /^[^@\s]+@students\.edu\.sg$/i;
 /** Shown on the OTP screen in demo mode. Any 6 digits are accepted. */
 export const DEMO_OTP_HINT = "123456";
 
-export const NOT_STUDENT_MESSAGE = "Only MOE student accounts can access PassDown.";
+export const NOT_STUDENT_MESSAGE = "Only MOE student accounts can access UniShare.";
 
 export function normaliseEmail(email: string): string {
   return email.trim().toLowerCase();

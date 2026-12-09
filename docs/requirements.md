@@ -1,4 +1,4 @@
-# requirements.md: PassDown (working name)
+# requirements.md: UniShare (working name)
 
 > Free school uniforms, shared fairly. Verified students only, families who need it most go first, and AI takes the slow sorting work off hub staff.
 
@@ -163,7 +163,7 @@ Priority: **M** = must have for the demo, **S** = should have, **C** = could hav
 ## 9. Open questions (please confirm)
 | # | Question | Default if no answer |
 |---|---|---|
-| Q1 | App name? | "PassDown" |
+| Q1 | App name? | "UniShare" |
 | Q2 | Which real schools to seed? (Pick ones whose uniforms the team can borrow for the demo) | 5 schools: 3 secondary, 2 primary |
 | Q3 | Item types: include ties, belts, school bags? | Shirts/blouses, shorts/pants/skirts/pinafores, PE tops/bottoms, shoes, socks |
 | Q4 | Per-child caps OK (3/3/2/2/1)? | Yes |

@@ -1,4 +1,4 @@
-# design-specs.md: PassDown (working name)
+# design-specs.md: UniShare (working name)
 
 Companion to `requirements.md` (FR/NFR IDs are referenced below). Draft v0.2.
 
@@ -51,7 +51,7 @@ Both mocks sit on top of **real Supabase Auth** with seeded users, so RLS still 
 
 ### 3.1 Mock school sign-in
 1. `/login` shows a generic "Sign in with your school account" screen with a **"Proof of concept"** badge.
-2. Check the email with `/^[^@\s]+@students\.edu\.sg$/i`. Anything else gets the message "Only MOE student accounts can access PassDown".
+2. Check the email with `/^[^@\s]+@students\.edu\.sg$/i`. Anything else gets the message "Only MOE student accounts can access UniShare".
 3. Fake OTP screen: any 6 digits are accepted (demo hint `123456`).
 4. Server action signs in with a seeded user for that email, or creates one on the fly when `DEMO_MODE=true`.
 
@@ -313,7 +313,7 @@ Seed 28 days of item history so the numbers look sensible in the demo.
 
 ### 7A.4 System prompt (outline)
 ```
-You are the PassDown status assistant. You help families check their own uniform requests.
+You are the UniShare status assistant. You help families check their own uniform requests.
 - For anything about their requests, waiting time or collection, ALWAYS call a function. Never guess.
 - Give wait times exactly as get_wait_estimate returns them, with the reason. Never promise a date.
 - For general questions (eligibility, how it works, donating), answer in one line and link to /faq.

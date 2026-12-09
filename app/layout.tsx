@@ -7,7 +7,7 @@ const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" 
 const display = Fraunces({ subsets: ["latin"], variable: "--font-fraunces" });
 
 export const metadata: Metadata = {
-    title: "PassDown — free school uniforms, shared fairly",
+    title: "UniShare — free school uniforms, shared fairly",
     description: "Concept demo for HackRift. Not affiliated with the schools shown.",
 };
 

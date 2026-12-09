@@ -48,7 +48,7 @@ export function InventoryTable({ rows }: { rows: InventoryRow[] }) {
       ["School", "Item", "Gender", "Size", "Condition", "Status", "Priority hold until", "Confirmed"],
       ...filtered.map((row) => [row.school, row.item_type ? itemLabel(row.item_type) : "", row.gender ? genderLabel(row.gender) : "", row.size_label ?? "", row.condition ?? "", statusLabel(row.status), row.priority_hold_until ? new Date(row.priority_hold_until).toLocaleString("en-SG") : "", row.confirmed_at ? new Date(row.confirmed_at).toLocaleString("en-SG") : ""]),
     ];
-    await writeXlsxFile(data).toFile(`passdown-inventory-${new Date().toISOString().slice(0, 10)}.xlsx`);
+    await writeXlsxFile(data).toFile(`UniShare-inventory-${new Date().toISOString().slice(0, 10)}.xlsx`);
   };
 
   return (
