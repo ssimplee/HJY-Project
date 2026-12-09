@@ -3,7 +3,7 @@
 // 1. Put photos in scripts/photos/<item-name>/ — 1.jpg = whole garment, 2.jpg = label (optional).
 //    (scripts/photos is git-ignored: labels can carry children's names.)
 // 2. Fill GEMINI_API_KEY in .env.local. With local Supabase running, the real school list is used.
-// 3. npm run scan:test
+// 3. npm run scan:test (add -- --seed to use the current seed.sql without resetting Supabase)
 import { readdir, readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 import { createClient } from "@supabase/supabase-js";
@@ -13,26 +13,27 @@ import { parseSeedSchools } from "../lib/seed-schools.ts";
 
 const PHOTOS = join(import.meta.dirname, "photos");
 const MIME: Record<string, string> = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp" };
+const useSeed = process.argv.includes("--seed");
 
-// Uses the real DB when it's running, otherwise the schools written in supabase/seed.sql.
+// Keep all configured schools in the prompt, including when the photos are from just one school.
 async function loadSchools(): Promise<School[]> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (url && key) {
+  if (!useSeed && url && key) {
     const { data, error } = await createClient(url, key).from("schools").select("id, name, level, colour_notes");
     if (!error && data?.length) return data as School[];
   }
   const seed = parseSeedSchools(await readFile(join(import.meta.dirname, "../supabase/seed.sql"), "utf8"));
-  console.warn(`(Supabase not reachable: using the ${seed.length} schools from supabase/seed.sql)`);
+  console.warn(`Using all ${seed.length} schools from supabase/seed.sql.`);
   return seed;
 }
 
-const schools = await loadSchools();
 const items = (await readdir(PHOTOS, { withFileTypes: true })).filter((d) => d.isDirectory());
 if (items.length === 0) {
   console.error(`No item folders in ${PHOTOS}. Create e.g. scripts/photos/shirt-1/1.jpg`);
   process.exit(1);
 }
+const schools = await loadSchools();
 
 let ok = 0;
 for (const item of items) {

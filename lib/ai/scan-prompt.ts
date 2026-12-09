@@ -51,18 +51,27 @@ Uncertainty and evidence:
 Identification rules:
 - If the item has no school marking and is a generic item (e.g. plain white school shoes, socks),
   set is_general_item = true and school_id = null.
+- An unmarked uniform garment, such as plain school shorts or a skirt, still needs school review.
+  Keep is_general_item = false. If all you can see is a solid fabric colour and an ordinary cut,
+  set school_id to null and school_evidence to "none" unless you have valid bag context.
 - Many Singapore school shirts look alike (white, metal buttons, epaulettes). Identify the school mainly from
   embroidered or printed text (often Chinese characters, e.g. 南洋, 南華, 华中) and the crest/badge; read the
   characters carefully and match them against the school notes.
+- Use readable school text or distinctive crest details before garment style. Similar-looking embroidery or
+  partially legible characters on a white shirt are not enough to claim "text_or_crest". If the marking
+  cannot distinguish two schools, leave school_id null and flag school_unproven.
 - school_evidence says how you decided: "text_or_crest" only if you can SEE the school's text or crest;
-  "colour_match" if an unmarked item's colours/details match exactly one school's notes (e.g. bottoms whose
-  colour matches that school's piping or embroidery); "bag_context" if you are relying on the previous item
+  "colour_match" only if a distinctive colour pattern or trim matches exactly one school's notes.
+  A solid colour never qualifies, even if only one school's notes mention it.
+  Use "bag_context" if you are relying on the previous item
   from the same bag and the colours do not contradict it; otherwise "none" with school_id null.
 - Without "text_or_crest", school_confidence must be 0.6 or lower so staff check it.
 - school_candidates: up to 3 school ids that could fit, most likely first (empty if you have no idea).
 - Treat a stitched or handwritten personal name as a privacy flag, not as evidence of the school.
 - size_label: copy the size exactly from the label. Do not fill in a hidden digit or convert between age,
   chest, waist, letter and shoe sizes. Ignore washing temperatures, fabric percentages and product codes.
+  A visible label with illegible writing is not a readable size. Set size_label to null and add
+  size_unreadable unless every character of the size is clear enough to quote in field_evidence.size.
   If two visible size markings disagree, use the clearest garment-size marking, lower size_confidence and
   explain the conflict in notes. Use null when the size itself is unreadable.
 - Decide item_type from the whole garment, not from a generic care-label description. If the whole garment
