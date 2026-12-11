@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ScanLine, ShieldCheck, HeartHandshake, Shirt, ArrowRight, Check } from "lucide-react";
 
 const stats = [
@@ -52,11 +53,11 @@ export default function Landing() {
                                 </span>
                                 <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">Donated anonymously</span>
                             </div>
-                            <div className="flex aspect-[4/3] items-center justify-center rounded-xl bg-muted">
-                                <Shirt className="size-16 text-primary/40" aria-hidden />
+                            <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-muted">
+                                <Image src="/landing-shirt.png" alt="Donated school shirt, laid flat" fill sizes="(min-width: 768px) 420px, 90vw" className="object-cover" priority />
                             </div>
                             <dl className="grid grid-cols-3 gap-2 text-sm">
-                                {[["Item", "Pinafore"], ["Size", "M"], ["Condition", "A · like new"]].map(([k, v]) => (
+                                {[["Item", "Shirt"], ["Size", "M"], ["Condition", "A · like new"]].map(([k, v]) => (
                                     <div key={k} className="rounded-lg bg-muted p-2">
                                         <dt className="text-xs text-muted-foreground">{k}</dt>
                                         <dd className="font-semibold">{v}</dd>
